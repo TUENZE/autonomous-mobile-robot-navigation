@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" font-family="Helvetica">
+<rect width="420" height="297" fill="white"/>
+<text x="10" y="12" font-size="7" font-weight="bold">Ground clearance - dimensioned side view</text>
+<line x1="20" y1="270.0" x2="400" y2="270.0" stroke="#000" stroke-width="0.8"/>
+<text x="22" y="277.0" font-size="5">floor datum (unloaded wheel radius 32.5 mm)</text>
+<rect x="29.0" y="127.0" width="222.0" height="48.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="46.0" y="175.0" width="48.0" height="74.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="46.0" y="175.0" width="48.0" height="74.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="157.5" y="181.0" width="75.0" height="11.5" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="161.0" y="175.0" width="58.0" height="17.5" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="34.0" y="115.0" width="212.0" height="12.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="29.0" y="79.0" width="222.0" height="90.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="29.0" y="76.0" width="222.0" height="7.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="224.0" y="86.0" width="22.0" height="37.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="90.0" y="47.0" width="140.0" height="29.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="107.5" y="139.0" width="33.0" height="30.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="40.0" y="151.0" width="18.5" height="18.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="61.5" y="151.0" width="18.5" height="18.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="44.5" y="151.0" width="31.0" height="18.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="90.0" y="160.0" width="30.0" height="9.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="160.0" y="160.0" width="50.0" height="9.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="64.0" y="114.0" width="49.0" height="9.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="150.0" y="114.0" width="62.0" height="9.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="38.0" y="114.0" width="24.0" height="9.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="104.0" y="38.0" width="52.0" height="9.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="146.0" y="159.0" width="28.0" height="10.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="112.0" y="79.0" width="12.0" height="44.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="214.0" y="79.0" width="12.0" height="44.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="94.0" y="79.0" width="12.0" height="44.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="214.0" y="79.0" width="12.0" height="44.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="51.5" y="212.0" width="37.0" height="37.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="63.1" y="231.5" width="13.9" height="12.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="37.5" y="205.0" width="65.0" height="65.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="65.5" y="233.0" width="9.0" height="9.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="147.5" y="194.0" width="75.0" height="76.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="167.5" y="191.0" width="55.0" height="3.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="51.5" y="212.0" width="37.0" height="37.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="63.1" y="231.5" width="13.9" height="12.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="37.5" y="205.0" width="65.0" height="65.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="65.5" y="233.0" width="9.0" height="9.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="147.5" y="194.0" width="75.0" height="76.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="167.5" y="191.0" width="55.0" height="3.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="43.5" y="140.0" width="33.0" height="23.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="131.0" y="140.4" width="84.5" height="22.6" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="128.0" y="99.4" width="56.0" height="20.1" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="235.1" y="88.5" width="11.3" height="23.9" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="235.1" y="88.5" width="11.3" height="23.9" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="110.5" y="146.9" width="27.1" height="12.1" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<rect x="167.0" y="181.8" width="56.0" height="10.0" fill="#90a4ae" fill-opacity="0.18" stroke="#546e7a" stroke-width="0.25"/>
+<line x1="70.0" y1="270.0" x2="70.0" y2="249.0" stroke="#c00" stroke-width="0.4"/>
+<text x="71.5" y="252.5" font-size="4.5" fill="#c00">motor_mount_L: 21.0 mm</text>
+<line x1="195.0" y1="270.0" x2="195.0" y2="192.5" stroke="#c00" stroke-width="0.4"/>
+<text x="196.5" y="217.2" font-size="4.5" fill="#c00">rocker_beam: 77.5 mm</text>
+<line x1="140.0" y1="270.0" x2="140.0" y2="175.0" stroke="#c00" stroke-width="0.4"/>
+<text x="141.5" y="201.5" font-size="4.5" fill="#c00">chassis_plate: 95.0 mm</text>
+<line x1="29.0" y1="175.0" x2="259.0" y2="175.0" stroke="#1565c0" stroke-width="0.3" stroke-dasharray="2,1"/>
+<text x="260.0" y="176.5" font-size="4.5" fill="#1565c0">Z 95.0 chassis underside</text>
+<line x1="29.0" y1="169.0" x2="259.0" y2="169.0" stroke="#1565c0" stroke-width="0.3" stroke-dasharray="2,1"/>
+<text x="260.0" y="170.5" font-size="4.5" fill="#1565c0">Z 101.0 chassis top</text>
+<line x1="29.0" y1="123.0" x2="259.0" y2="123.0" stroke="#1565c0" stroke-width="0.3" stroke-dasharray="2,1"/>
+<text x="260.0" y="124.5" font-size="4.5" fill="#1565c0">Z 147.0 deck top</text>
+<line x1="29.0" y1="76.0" x2="259.0" y2="76.0" stroke="#1565c0" stroke-width="0.3" stroke-dasharray="2,1"/>
+<text x="260.0" y="77.5" font-size="4.5" fill="#1565c0">Z 194.0 cover top</text>
+<line x1="29.0" y1="47.0" x2="259.0" y2="47.0" stroke="#1565c0" stroke-width="0.3" stroke-dasharray="2,1"/>
+<text x="260.0" y="48.5" font-size="4.5" fill="#1565c0">Z 223.0 payload plate top</text>
+<line x1="29.0" y1="98.0" x2="259.0" y2="98.0" stroke="#1565c0" stroke-width="0.3" stroke-dasharray="2,1"/>
+<text x="260.0" y="99.5" font-size="4.5" fill="#1565c0">Z 172.0 camera axis</text>
+<text x="10" y="22" font-size="4.5">Side view from +Y (left), X forward to the right, scale 1:1 on A3. Red: lowest non-rolling features (V16). Castor and wheel bodies touch the floor by design.</text>
+</svg>

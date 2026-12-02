@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" font-family="Helvetica">
+<rect width="420" height="297" fill="white"/>
+<text x="10" y="12" font-size="7" font-weight="bold">Expansion interfaces - chassis level (top view)</text>
+<rect x="26.7" y="51.0" width="288.6" height="234.0" fill="none" stroke="#000" stroke-width="0.6"/>
+<rect x="128.8" y="261.6" width="42.9" height="23.4" fill="#bbbbbb" fill-opacity="0.35" stroke="#777" stroke-width="0.2"/>
+<rect x="41.0" y="77.0" width="24.0" height="143.0" fill="#bbbbbb" fill-opacity="0.35" stroke="#777" stroke-width="0.2"/>
+<rect x="69.0" y="77.0" width="24.0" height="143.0" fill="#bbbbbb" fill-opacity="0.35" stroke="#777" stroke-width="0.2"/>
+<rect x="46.9" y="56.2" width="40.3" height="18.8" fill="#bbbbbb" fill-opacity="0.35" stroke="#777" stroke-width="0.2"/>
+<rect x="106.0" y="77.0" width="39.0" height="52.0" fill="#bbbbbb" fill-opacity="0.35" stroke="#777" stroke-width="0.2"/>
+<rect x="197.0" y="69.2" width="65.0" height="46.8" fill="#bbbbbb" fill-opacity="0.35" stroke="#777" stroke-width="0.2"/>
+<rect x="178.8" y="265.5" width="36.4" height="13.0" fill="#bbbbbb" fill-opacity="0.35" stroke="#777" stroke-width="0.2"/>
+<rect x="45.5" y="75.7" width="42.9" height="131.3" fill="#bbbbbb" fill-opacity="0.35" stroke="#777" stroke-width="0.2"/>
+<rect x="56.6" y="207.0" width="20.8" height="45.5" fill="#bbbbbb" fill-opacity="0.35" stroke="#777" stroke-width="0.2"/>
+<rect x="159.3" y="127.7" width="109.8" height="80.6" fill="#bbbbbb" fill-opacity="0.35" stroke="#777" stroke-width="0.2"/>
+<rect x="152.5" y="119.2" width="123.5" height="97.5" fill="#bbbbbb" fill-opacity="0.35" stroke="#777" stroke-width="0.2"/>
+<rect x="269.1" y="119.2" width="32.5" height="97.5" fill="#bbbbbb" fill-opacity="0.35" stroke="#777" stroke-width="0.2"/>
+<rect x="106.0" y="83.5" width="39.0" height="39.0" fill="#bbbbbb" fill-opacity="0.35" stroke="#777" stroke-width="0.2"/>
+<rect x="203.5" y="73.1" width="52.0" height="39.0" fill="#bbbbbb" fill-opacity="0.35" stroke="#777" stroke-width="0.2"/>
+<rect x="204.8" y="225.2" width="78.0" height="39.0" fill="#bbbbbb" fill-opacity="0.35" stroke="#777" stroke-width="0.2"/>
+<rect x="132.6" y="258.1" width="35.2" height="39.3" fill="#bbbbbb" fill-opacity="0.35" stroke="#777" stroke-width="0.2"/>
+<rect x="134.6" y="234.3" width="31.2" height="23.8" fill="#bbbbbb" fill-opacity="0.35" stroke="#777" stroke-width="0.2"/>
+<rect x="116.4" y="134.2" width="33.8" height="98.8" fill="#4caf50" fill-opacity="0.25" stroke="#2e7d32" stroke-width="0.5"/>
+<text x="117.9" y="139.2" font-size="4.2" fill="#1b5e20">CH-X1 26x76, h 41</text>
+<rect x="264.6" y="73.1" width="44.2" height="42.9" fill="#4caf50" fill-opacity="0.25" stroke="#2e7d32" stroke-width="0.5"/>
+<text x="266.1" y="78.1" font-size="4.2" fill="#1b5e20">CH-X2 34x33, h 41</text>
+<rect x="285.4" y="220.0" width="23.4" height="42.9" fill="#4caf50" fill-opacity="0.25" stroke="#2e7d32" stroke-width="0.5"/>
+<text x="286.9" y="225.0" font-size="4.2" fill="#1b5e20">CH-X3 18x33, h 41</text>
+<circle cx="54.0" cy="272.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="54.0" cy="246.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="54.0" cy="220.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="54.0" cy="194.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="54.0" cy="168.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="54.0" cy="142.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="54.0" cy="116.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="54.0" cy="90.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="54.0" cy="64.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="80.0" cy="272.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="80.0" cy="246.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="80.0" cy="220.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="80.0" cy="194.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="80.0" cy="168.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="80.0" cy="142.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="80.0" cy="116.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="80.0" cy="90.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="80.0" cy="64.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="106.0" cy="272.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="106.0" cy="246.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="106.0" cy="220.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="106.0" cy="194.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="106.0" cy="168.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="106.0" cy="142.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="106.0" cy="116.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="106.0" cy="90.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="106.0" cy="64.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="132.0" cy="272.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="132.0" cy="246.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="132.0" cy="220.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="132.0" cy="194.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="132.0" cy="168.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="132.0" cy="142.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="132.0" cy="116.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="132.0" cy="90.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="132.0" cy="64.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="158.0" cy="272.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="158.0" cy="246.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="158.0" cy="220.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="158.0" cy="194.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="158.0" cy="168.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="158.0" cy="142.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="158.0" cy="116.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="158.0" cy="90.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="158.0" cy="64.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="184.0" cy="272.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="184.0" cy="246.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="184.0" cy="220.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="184.0" cy="194.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="184.0" cy="168.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="184.0" cy="142.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="184.0" cy="116.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="184.0" cy="90.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="184.0" cy="64.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="210.0" cy="272.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="210.0" cy="246.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="210.0" cy="220.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="210.0" cy="194.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="210.0" cy="168.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="210.0" cy="142.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="210.0" cy="116.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="210.0" cy="90.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="210.0" cy="64.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="236.0" cy="272.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="236.0" cy="246.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="236.0" cy="220.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="236.0" cy="194.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="236.0" cy="168.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="236.0" cy="142.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="236.0" cy="116.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="236.0" cy="90.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="236.0" cy="64.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="262.0" cy="272.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="262.0" cy="246.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="262.0" cy="220.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="262.0" cy="194.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="262.0" cy="168.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="262.0" cy="142.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="262.0" cy="116.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="262.0" cy="90.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="262.0" cy="64.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="288.0" cy="272.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="288.0" cy="246.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="288.0" cy="220.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="288.0" cy="194.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="288.0" cy="168.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="288.0" cy="142.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="288.0" cy="116.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="288.0" cy="90.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="288.0" cy="64.0" r="2.60" fill="none" stroke="#1565c0" stroke-width="0.25"/>
+<circle cx="142.4" cy="63.1" r="7.8" fill="#555" fill-opacity="0.6"/>
+<circle cx="275.0" cy="63.1" r="7.8" fill="#555" fill-opacity="0.6"/>
+<circle cx="119.0" cy="272.9" r="7.8" fill="#555" fill-opacity="0.6"/>
+<circle cx="275.0" cy="272.9" r="7.8" fill="#555" fill-opacity="0.6"/>
+<line x1="104.7" y1="187.5" x2="104.7" y2="177.1" stroke="#6a1b9a" stroke-width="11.7" stroke-linecap="round" opacity="0.45"/>
+<line x1="104.7" y1="158.9" x2="104.7" y2="148.5" stroke="#6a1b9a" stroke-width="11.7" stroke-linecap="round" opacity="0.45"/>
+<text x="10" y="28" font-size="4">Purple: cable pass-throughs. Nodes closer than 9 mm to a post, slot, standoff or bolt are omitted on the part (see the part drawing / STL).</text>
+<path d="M 80.0 168.0 l 12 0 m -12 0 l 0 -12" stroke="#c00" stroke-width="0.6" fill="none"/>
+<text x="82.0" y="174.0" font-size="4" fill="#c00">grid origin = base_link (X fwd, Y left)</text>
+<text x="10" y="22" font-size="4.5">Level chassis, Z 101-143 mm. Blue: 4.0 mm grid holes at 20 mm pitch. Green: verified-free expansion envelopes (V15). Grey: occupied footprints. Dark: mast posts / pillars. Units mm.</text>
+</svg>

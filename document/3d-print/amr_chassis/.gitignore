@@ -1,0 +1,6 @@
+# generated caches (the pipeline output itself is kept)
+__pycache__/
+*.pyc
+.DS_Store
+*.FCBak
+output/logs/

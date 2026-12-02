@@ -1,0 +1,58 @@
+# FreeCAD GUI macro: colour the generated assembly, hide packaging envelopes,
+# make the enclosure translucent, set an isometric view and save.
+# Run inside FreeCAD: open this file, then Macro > Execute macro (Ctrl+F6) or the green run button.
+import os
+import FreeCAD as App
+import FreeCADGui as Gui
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) if "__file__" in globals() else \
+    "/Users/tuenze/Documents/autonomous-mobile-robot-navigation/document/3d-print/amr_chassis"
+PATH = os.path.join(ROOT, "output", "cad", "fcstd", "AMR_chassis_assembly.FCStd")
+
+PRINTED = {
+    "chassis_plate": (0.20, 0.45, 0.70), "deck_plate": (0.30, 0.60, 0.80),
+    "motor_mount_L": (0.90, 0.50, 0.10), "motor_mount_R": (0.90, 0.50, 0.10),
+    "rocker_beam": (0.90, 0.50, 0.10), "rocker_clevis": (0.90, 0.50, 0.10), "xt60_bracket": (0.90, 0.50, 0.10),
+    "enclosure_shell": (0.85, 0.87, 0.90), "top_cover": (0.75, 0.78, 0.82),
+    "stereo_camera_bracket": (0.85, 0.20, 0.20), "estop_tower": (0.95, 0.80, 0.10), "uwb_riser": (0.45, 0.70, 0.45),
+}
+HW = [("motor", (0.15, 0.15, 0.17)), ("wheel", (0.10, 0.10, 0.10)), ("adapter", (0.85, 0.85, 0.88)),
+      ("m4_head", (0.6, 0.6, 0.6)), ("castor", (0.55, 0.55, 0.58)), ("battery", (0.95, 0.80, 0.10)),
+      ("mdd10a", (0.05, 0.05, 0.05)), ("pi5", (0.10, 0.55, 0.20)), ("camera", (0.10, 0.10, 0.10)),
+      ("xt60", (0.95, 0.80, 0.10)), ("estop", (0.85, 0.10, 0.10)), ("pivot_bolt", (0.6, 0.6, 0.6))]
+TRANSLUCENT = {"enclosure_shell": 65, "top_cover": 65}
+
+doc = App.openDocument(PATH)
+for o in doc.Objects:
+    vo = o.ViewObject
+    if vo is None or o.TypeId != "Part::Feature":
+        continue
+    in_env = any(p.Name == "Envelopes_and_Keepouts" for p in o.InList)
+    col = PRINTED.get(o.Name)
+    if col is None:
+        if o.Name.startswith("plate_"):
+            col = (0.60, 0.70, 0.85)
+        else:
+            for pre, c in HW:
+                if o.Name.startswith(pre):
+                    col = c
+                    break
+    if col is None:
+        col = (0.5, 0.7, 1.0)
+    try:
+        vo.ShapeColor = col
+    except Exception:
+        pass
+    if in_env:
+        vo.Transparency = 80
+        vo.Visibility = False
+    elif o.Name in TRANSLUCENT:
+        vo.Transparency = TRANSLUCENT[o.Name]
+for g in doc.Objects:
+    if g.Name == "Envelopes_and_Keepouts" and g.ViewObject:
+        g.ViewObject.Visibility = False
+doc.recompute()
+doc.save()
+Gui.activeDocument().activeView().viewIsometric()
+Gui.SendMsgToActiveView("ViewFit")
+App.Console.PrintMessage("AMR assembly styled and saved: %s\n" % PATH)

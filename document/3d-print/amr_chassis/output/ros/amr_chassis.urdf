@@ -1,0 +1,211 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="amr_chassis">
+  <material name="body">
+    <color rgba="0.3 0.5 0.7 1" />
+  </material>
+  <link name="base_footprint" />
+  <link name="base_link">
+    <visual>
+      <origin xyz="0.0700 0.0000 0.1120" rpy="0.00000 0.00000 0.00000" />
+      <geometry>
+        <box size="0.2220 0.1800 0.0990" />
+      </geometry>
+      <material name="body" />
+    </visual>
+    <collision>
+      <origin xyz="0.0700 0.0000 0.1120" rpy="0.00000 0.00000 0.00000" />
+      <geometry>
+        <box size="0.2220 0.1800 0.0990" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint" />
+    <child link="base_link" />
+    <origin xyz="0.0000 0.0000 0.0325" rpy="0.00000 0.00000 0.00000" />
+  </joint>
+  <link name="left_wheel_link">
+    <visual>
+      <origin xyz="0.0000 0.0000 0.0000" rpy="1.57080 0.00000 0.00000" />
+      <geometry>
+        <cylinder radius="0.0325" length="0.0250" />
+      </geometry>
+      <material name="body" />
+    </visual>
+    <collision>
+      <origin xyz="0.0000 0.0000 0.0000" rpy="1.57080 0.00000 0.00000" />
+      <geometry>
+        <cylinder radius="0.0325" length="0.0250" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link" />
+    <child link="left_wheel_link" />
+    <origin xyz="0.0000 0.1235 0.0000" rpy="0.00000 0.00000 0.00000" />
+    <axis xyz="0 1 0" />
+  </joint>
+  <link name="right_wheel_link">
+    <visual>
+      <origin xyz="0.0000 0.0000 0.0000" rpy="1.57080 0.00000 0.00000" />
+      <geometry>
+        <cylinder radius="0.0325" length="0.0250" />
+      </geometry>
+      <material name="body" />
+    </visual>
+    <collision>
+      <origin xyz="0.0000 0.0000 0.0000" rpy="1.57080 0.00000 0.00000" />
+      <geometry>
+        <cylinder radius="0.0325" length="0.0250" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link" />
+    <child link="right_wheel_link" />
+    <origin xyz="0.0000 -0.1235 0.0000" rpy="0.00000 0.00000 0.00000" />
+    <axis xyz="0 1 0" />
+  </joint>
+  <link name="rocker_pivot_link" />
+  <joint name="rocker_pivot_joint" type="revolute">
+    <parent link="base_link" />
+    <child link="rocker_pivot_link" />
+    <origin xyz="0.1250 0.0000 0.0508" rpy="0.00000 0.00000 0.00000" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.0639" upper="0.0639" effort="10" velocity="1" />
+  </joint>
+  <link name="camera_left_link" />
+  <joint name="camera_left_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="camera_left_link" />
+    <origin xyz="0.1764 0.0600 0.1395" rpy="0.00000 0.00000 0.00000" />
+  </joint>
+  <link name="camera_left_optical_frame" />
+  <joint name="camera_left_optical_joint" type="fixed">
+    <parent link="camera_left_link" />
+    <child link="camera_left_optical_frame" />
+    <origin xyz="0.0000 0.0000 0.0000" rpy="-1.57080 0.00000 -1.57080" />
+  </joint>
+  <link name="camera_right_link" />
+  <joint name="camera_right_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="camera_right_link" />
+    <origin xyz="0.1764 -0.0600 0.1395" rpy="0.00000 0.00000 0.00000" />
+  </joint>
+  <link name="camera_right_optical_frame" />
+  <joint name="camera_right_optical_joint" type="fixed">
+    <parent link="camera_right_link" />
+    <child link="camera_right_optical_frame" />
+    <origin xyz="0.0000 0.0000 0.0000" rpy="-1.57080 0.00000 -1.57080" />
+  </joint>
+  <link name="imu_link" />
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="imu_link" />
+    <origin xyz="-0.0200 -0.0040 0.1251" rpy="0.00000 0.00000 0.00000" />
+  </joint>
+  <link name="uwb_tag_link" />
+  <joint name="uwb_tag_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="uwb_tag_link" />
+    <origin xyz="0.0600 0.0400 0.2045" rpy="0.00000 0.00000 0.00000" />
+  </joint>
+  <link name="payload_plate_link" />
+  <joint name="payload_plate_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="payload_plate_link" />
+    <origin xyz="0.0900 0.0000 0.1905" rpy="0.00000 0.00000 0.00000" />
+  </joint>
+  <link name="left_motor_link">
+    <visual>
+      <origin xyz="0.0000 -0.0359 0.0070" rpy="1.57080 0.00000 0.00000" />
+      <geometry>
+        <cylinder radius="0.0185" length="0.0718" />
+      </geometry>
+      <material name="body" />
+    </visual>
+    <collision>
+      <origin xyz="0.0000 -0.0359 0.0070" rpy="1.57080 0.00000 0.00000" />
+      <geometry>
+        <cylinder radius="0.0185" length="0.0718" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_motor_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="left_motor_link" />
+    <origin xyz="0.0000 0.0920 0.0000" rpy="0.00000 0.00000 0.00000" />
+  </joint>
+  <link name="right_motor_link">
+    <visual>
+      <origin xyz="0.0000 0.0359 0.0070" rpy="1.57080 0.00000 0.00000" />
+      <geometry>
+        <cylinder radius="0.0185" length="0.0718" />
+      </geometry>
+      <material name="body" />
+    </visual>
+    <collision>
+      <origin xyz="0.0000 0.0359 0.0070" rpy="1.57080 0.00000 0.00000" />
+      <geometry>
+        <cylinder radius="0.0185" length="0.0718" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_motor_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="right_motor_link" />
+    <origin xyz="0.0000 -0.0920 0.0000" rpy="0.00000 0.00000 0.00000" />
+  </joint>
+  <link name="left_castor_link">
+    <visual>
+      <origin xyz="0.0000 0.0000 0.0000" rpy="0.00000 0.00000 0.00000" />
+      <geometry>
+        <sphere radius="0.0250" />
+      </geometry>
+      <material name="body" />
+    </visual>
+    <collision>
+      <origin xyz="0.0000 0.0000 0.0000" rpy="0.00000 0.00000 0.00000" />
+      <geometry>
+        <sphere radius="0.0250" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_castor_joint" type="fixed">
+    <parent link="rocker_pivot_link" />
+    <child link="left_castor_link" />
+    <origin xyz="0.0000 0.0650 -0.0583" rpy="0.00000 0.00000 0.00000" />
+  </joint>
+  <link name="right_castor_link">
+    <visual>
+      <origin xyz="0.0000 0.0000 0.0000" rpy="0.00000 0.00000 0.00000" />
+      <geometry>
+        <sphere radius="0.0250" />
+      </geometry>
+      <material name="body" />
+    </visual>
+    <collision>
+      <origin xyz="0.0000 0.0000 0.0000" rpy="0.00000 0.00000 0.00000" />
+      <geometry>
+        <sphere radius="0.0250" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_castor_joint" type="fixed">
+    <parent link="rocker_pivot_link" />
+    <child link="right_castor_link" />
+    <origin xyz="0.0000 -0.0650 -0.0583" rpy="0.00000 0.00000 0.00000" />
+  </joint>
+  <link name="deck_link" />
+  <joint name="deck_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="deck_link" />
+    <origin xyz="0.0000 0.0000 0.1145" rpy="0.00000 0.00000 0.00000" />
+  </joint>
+  <link name="chassis_link" />
+  <joint name="chassis_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="chassis_link" />
+    <origin xyz="0.0000 0.0000 0.0685" rpy="0.00000 0.00000 0.00000" />
+  </joint>
+</robot>
