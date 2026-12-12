@@ -1,0 +1,359 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="door_test">
+
+    <plugin filename="gz-sim-physics-system"
+            name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system"
+            name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system"
+            name="gz::sim::systems::SceneBroadcaster"/>
+
+    <!-- Gazebo rendering sensors -->
+    <plugin
+      filename="gz-sim-sensors-system"
+      name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <gravity>0 0 -9.81</gravity>
+    <light name="sun" type="directional">
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <direction>-0.5 0.5 -1</direction>
+    </light>
+
+    <!-- Ground plane: 4m x 4m -->
+    <model name="floor">
+      <static>true</static>
+      <pose>0 0 -0.05 0 0 0</pose>
+      <link name="floor_link">
+        <collision name="collision">
+          <geometry>
+            <box><size>4 4 0.1</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>4 4 0.1</size></box>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Left wall: inner edge at x = -0.4m -->
+    <model name="left_wall">
+      <static>true</static>
+      <pose>-0.9 0 1 0 0 0</pose>
+      <link name="wall_link">
+        <collision name="collision">
+          <geometry>
+            <box><size>1 0.15 2</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>1 0.15 2</size></box>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Right wall: inner edge at x = +0.4m -->
+    <model name="right_wall">
+      <static>true</static>
+      <pose>0.9 0 1 0 0 0</pose>
+      <link name="wall_link">
+        <collision name="collision">
+          <geometry>
+            <box><size>1 0.15 2</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>1 0.15 2</size></box>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Robot chassis -->
+    <model name="robot">
+      <static>false</static>
+      <pose>0 -1 0.2 0 0 1.5708</pose>
+
+      <link name="base_link">
+
+        <inertial>
+          <mass>2.0</mass>
+          <inertia>
+            <ixx>0.015467</ixx>
+            <iyy>0.024</iyy>
+            <izz>0.034667</izz>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyz>0</iyz>
+          </inertia>
+        </inertial>
+
+        <collision name="base_collision">
+          <geometry>
+            <box>
+              <size>0.36 0.28 0.12</size>
+            </box>
+          </geometry>
+        </collision>
+
+        <visual name="base_visual">
+          <geometry>
+            <box>
+              <size>0.36 0.28 0.12</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.1 0.4 0.8 1</ambient>
+            <diffuse>0.1 0.4 0.8 1</diffuse>
+          </material>
+        </visual>
+
+        <!-- Left stereo camera -->
+        <sensor name="left_camera" type="camera">
+
+          <pose>0.19 0.06 0.06 0 0 0</pose>
+
+          <always_on>true</always_on>
+          <update_rate>10</update_rate>
+
+          <topic>/stereo/left/image</topic>
+
+          <camera>
+            <camera_info_topic>
+              /stereo/left/camera_info
+            </camera_info_topic>
+
+            <horizontal_fov>1.2</horizontal_fov>
+
+            <image>
+              <width>640</width>
+              <height>480</height>
+              <format>R8G8B8</format>
+            </image>
+
+            <clip>
+              <near>0.1</near>
+              <far>10.0</far>
+            </clip>
+          </camera>
+        </sensor>
+
+        <!-- Left stereo camera -->
+        <sensor name="right_camera" type="camera">
+
+          <pose>0.19 -0.06 0.06 0 0 0</pose>
+
+          <always_on>true</always_on>
+          <update_rate>10</update_rate>
+
+          <topic>/stereo/right/image</topic>
+
+          <camera>
+            <camera_info_topic>
+              /stereo/right/camera_info
+            </camera_info_topic>
+
+            <horizontal_fov>1.2</horizontal_fov>
+
+            <image>
+              <width>640</width>
+              <height>480</height>
+              <format>R8G8B8</format>
+            </image>
+
+            <clip>
+              <near>0.1</near>
+              <far>10.0</far>
+            </clip>
+          </camera>
+        </sensor>
+
+      </link>
+
+      <!-- Left drive wheel -->
+      <link name="left_wheel">
+        <pose relative_to="base_link">
+          0.06 0.165 -0.04 -1.5708 0 0
+        </pose>
+
+        <inertial>
+          <mass>0.2</mass>
+          <inertia>
+            <ixx>0.000346667</ixx>
+            <iyy>0.000346667</iyy>
+            <izz>0.00064</izz>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyz>0</iyz>
+          </inertia>
+        </inertial>
+
+        <collision name="collision">
+          <geometry>
+            <cylinder>
+              <radius>0.08</radius>
+              <length>0.04</length>
+            </cylinder>
+          </geometry>
+        </collision>
+
+        <visual name="visual">
+          <geometry>
+            <cylinder>
+              <radius>0.08</radius>
+              <length>0.04</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.15 0.15 0.15 1</ambient>
+            <diffuse>0.15 0.15 0.15 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <!-- Right drive wheel -->
+      <link name="right_wheel">
+        <pose relative_to="base_link">
+          0.06 -0.165 -0.04 -1.5708 0 0
+        </pose>
+
+        <inertial>
+          <mass>0.2</mass>
+          <inertia>
+            <ixx>0.000346667</ixx>
+            <iyy>0.000346667</iyy>
+            <izz>0.00064</izz>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyz>0</iyz>
+          </inertia>
+        </inertial>
+
+        <collision name="collision">
+          <geometry>
+            <cylinder>
+              <radius>0.08</radius>
+              <length>0.04</length>
+            </cylinder>
+          </geometry>
+        </collision>
+
+        <visual name="visual">
+          <geometry>
+            <cylinder>
+              <radius>0.08</radius>
+              <length>0.04</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.15 0.15 0.15 1</ambient>
+            <diffuse>0.15 0.15 0.15 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <!-- Left wheel joint -->
+      <joint name="left_wheel_joint" type="revolute">
+        <pose relative_to="left_wheel"/>
+        <parent>base_link</parent>
+        <child>left_wheel</child>
+
+        <axis>
+          <xyz expressed_in="__model__">0 1 0</xyz>
+          <limit>
+            <lower>-1e16</lower>
+            <upper>1e16</upper>
+          </limit>
+        </axis>
+      </joint>
+
+      <!-- Right wheel joint -->
+      <joint name="right_wheel_joint" type="revolute">
+        <pose relative_to="right_wheel"/>
+        <parent>base_link</parent>
+        <child>right_wheel</child>
+
+        <axis>
+          <xyz expressed_in="__model__">0 1 0</xyz>
+          <limit>
+            <lower>-1e16</lower>
+            <upper>1e16</upper>
+          </limit>
+        </axis>
+      </joint>
+
+
+      <!-- Passive caster -->
+      <link name="caster">
+        <pose relative_to="base_link">
+          -0.14 0 -0.09 0 0 0
+        </pose>
+
+        <inertial>
+          <mass>0.08</mass>
+          <inertia>
+            <ixx>0.0000288</ixx>
+            <iyy>0.0000288</iyy>
+            <izz>0.0000288</izz>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyz>0</iyz>
+          </inertia>
+        </inertial>
+
+        <collision name="collision">
+          <geometry>
+            <sphere>
+              <radius>0.03</radius>
+            </sphere>
+          </geometry>
+        </collision>
+
+        <visual name="visual">
+          <geometry>
+            <sphere>
+              <radius>0.03</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>0.1 0.8 0.3 1</ambient>
+            <diffuse>0.1 0.8 0.3 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <!-- Caster ball joint -->
+      <joint name="caster_joint" type="ball">
+        <parent>base_link</parent>
+        <child>caster</child>
+      </joint>
+
+      <!-- Differential drive controller -->
+      <plugin
+        filename="gz-sim-diff-drive-system"
+        name="gz::sim::systems::DiffDrive">
+
+        <left_joint>left_wheel_joint</left_joint>
+        <right_joint>right_wheel_joint</right_joint>
+
+        <wheel_separation>0.33</wheel_separation>
+        <wheel_radius>0.08</wheel_radius>
+
+        <topic>/model/robot/cmd_vel</topic>
+
+        <odom_topic>/model/robot/odometry</odom_topic>
+        <odom_publish_frequency>30</odom_publish_frequency>
+
+      </plugin>
+
+    </model>
+  </world>
+</sdf>
