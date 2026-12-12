@@ -1,24 +1,49 @@
-"""Printed (manufactured) parts.  Every part is generated in the ROBOT frame
-(assembly position).  ``PRINT`` gives the rotation used for the STL so the
-part sits on the bed in its intended, support-free orientation."""
+"""Manufactured parts.  Every part is generated in the ROBOT frame (assembly position).
+
+Rev F: two processes.
+  proc "LASER"  flat acrylic plates: a pure 2D profile extruded through the sheet thickness (checked in V18), exported
+                as DXF by laser.py.  Protruding features are separate parts (printed add-ons or standard standoffs).
+  proc "FDM"    3D-printed parts; ``rot`` gives the rotation used for the STL so the part sits on the bed in its
+                intended, support-free orientation."""
 import math
 import FreeCAD as App
 import Part
 from cadlib import (box, cyl_x, cyl_y, cyl_z, cone_z, hex_z, rrect_prism, slot_z, teardrop,
                     fuse, cut, mirror_y, polygon_prism_z, V)
-from params import (HW, D, FDM, hw, wheel_axial, pi_to_robot, mdd_holes, mdd_rect,
+from params import (HW, D, FDM, LASER, hw, wheel_axial, pi_to_robot, mdd_holes, mdd_rect,
                     castor_centres, cam_lens_y, clevis_bolt_xy, motor_body_z, motor_hole_angles,
-                    grid_nodes_in, plate_fix_nodes, motor_mount_bottom_z)
+                    grid_nodes_in, plate_fix_nodes, motor_mount_bottom_z, corner_blocks, corner_insert_heights,
+                    end_stop_nodes, end_stop_shared_bolts)
 
-C3 = FDM["clr_M3"] / 2
+C3 = FDM["clr_M3"] / 2                  # printed parts
 INS3 = FDM["insert_M3_d"] / 2
 INS25 = FDM["insert_M25_d"] / 2
+LC3 = LASER["clr_M3"] / 2               # laser-cut acrylic (drawn sizes)
+LTAP = LASER["tap_M3"] / 2
+LC25 = LASER["clr_M25"] / 2
+RC = LASER["cutout_r"]
 
 
-def castor_slots(cx, cy, w, z0, z1, extend=0.0):
-    """Diagonal slots that accept any square castor bolt pattern in D['castor_pitch_range']
+def to_xz(s):
+    """A solid built in XY (feature outline) with a Z extrusion -> rotated +90 deg about X: (x, y, z) -> (x, -z, y).
+    Build with y := wanted z range and z := (-y1, -y0) to get a feature in the XZ plane through y0..y1."""
+    s = s.copy()
+    s.rotate(V(0, 0, 0), V(1, 0, 0), 90)
+    return s
+
+
+def to_yz(s):
+    """Feature built in XY (x := wanted y, y := wanted z) extruded along Z (z := x range) -> placed in the YZ plane."""
+    s = s.copy()
+    m = App.Matrix(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1)    # (x, y, z) -> (z, x, y): a rotation (det +1)
+    s.transformShape(m)                                                  # rigid: keeps the geometry analytic
+    return s
+
+
+def castor_slots(cx, cy, w, z0, z1, extend=0.0, rng=None):
+    """Diagonal slots that accept any square castor bolt pattern in D['castor_pitch_range'] (or rng)
     (a square pattern scales along its diagonals). extend: extra length at both ends (nut channels)."""
-    a, b = D["castor_pitch_range"]
+    a, b = rng or D["castor_pitch_range"]
     e = extend / math.sqrt(2.0)
     return [slot_z(cx + sx * (a / 2 - e), cy + sy * (a / 2 - e), cx + sx * (b / 2 + e), cy + sy * (b / 2 + e), w, z0, z1)
             for sx in (-1, 1) for sy in (-1, 1)]
@@ -89,57 +114,52 @@ def cover_screw_xy():
 
 # ---------------------------------------------------------------------------
 def chassis_plate():
-    """6 mm structural plate.  Universal 20 mm grid of insert-ready holes (a heat-set insert can be fitted in any
-    node from the top, or the hole used with a loose M3 + nut).  Battery guides, module plates and future brackets
-    all fix to grid nodes - no component-specific holes except the drive, MDD10A, XT60 and clevis interfaces."""
+    """Rev F: 6 mm laser-cut acrylic plate, a pure 2D profile.  Universal 20 mm grid of TAP-READY holes (drawn 2.4 mm,
+    tap M3 where a part is fixed): everything on the chassis screws in from the top and nothing protrudes below the plate
+    inside the rocker roll zone.  Pillars, MDD10A standoffs and clevis bosses of Rev E are separate parts now."""
     z0, z1 = D["z_base_bot"], D["z_base_top"]
     x0, x1, yh = D["x_rear"], D["x_front"], D["y_half"]
-    plate = rrect_prism(x0, x1, -yh, yh, D["corner_r"], z0, z1)
-    adds, holes = [], []
-    zd = D["z_deck_bot"]
-    for (px, py) in D["pillars"]:
-        adds.append(cyl_z(D["pillar_d"] / 2, px, py, z1, zd))
-        adds.append(cone_z(D["pillar_root_d"] / 2, D["pillar_d"] / 2, px, py, z1, z1 + 2.0))
-        holes.append(cyl_z(INS3, px, py, zd - FDM["insert_M3_l"], zd + 1))
-    for (px, py) in D["shell_screw_pillars"]:
-        s_ = 1 if py > 0 else -1
-        yo = py + s_ * D["pillar_d"] / 2
-        holes.append(teardrop(INS3, (px, yo + s_ * 1.0, D["shell_screw_z"]), (px, yo - s_ * FDM["insert_M3_l"], D["shell_screw_z"]), (0, 0, 1)))
-    for (hx, hy) in mdd_holes():
-        adds.append(cyl_z(3.5, hx, hy, z1, z1 + D["mdd_standoff_h"]))
-        holes.append(cyl_z(INS25, hx, hy, z1 + D["mdd_standoff_h"] - 7.0, z1 + D["mdd_standoff_h"] + 1))
-    req = []
-    for (bx, by) in D["mm_bolts"]:
-        for s_ in (1, -1):
-            req.append((bx, s_ * by))
-    req += xt60_foot_holes()
-    for (hx, hy) in req:
-        holes.append(cyl_z(C3, hx, hy, z0 - 1, z1 + 1))
-    for (hx, hy) in clevis_bolt_xy():
-        adds.append(cyl_z(4.5, hx, hy, z1, z1 + 4.0))
-        holes.append(cyl_z(INS3, hx, hy, z0 - 1, z0 + FDM["insert_M3_l"]))
-        req.append((hx, hy))
+    zz = (z0 - 1, z1 + 1)
+    plate = rrect_prism(x0, x1, -yh, yh, D["laser_plate_r"], z0, z1)
+    holes = []
+    tapped = list(D["pillars"]) + xt60_foot_holes() + clevis_bolt_xy()     # M3 tapped from the top (clevis: from below)
+    for (hx, hy) in tapped:
+        holes.append(cyl_z(LTAP, hx, hy, *zz))
+    for (hx, hy) in mdd_holes():                                            # M2.5 screws from below into the standoffs
+        holes.append(cyl_z(LC25, hx, hy, *zz))
+    clr = [(bx, s_ * by) for (bx, by) in D["mm_bolts"] for s_ in (1, -1)]  # motor-mount bolts into the mount inserts
+    clr += [(cb["cx"], cb["cy"]) for cb in corner_blocks()]                 # corner-block screws from below
+    for (hx, hy) in clr:
+        holes.append(cyl_z(LC3, hx, hy, *zz))
     # separate pass-throughs: motor power (right) and encoder (left)
     for (a, b, w, _lbl) in D["motor_slots"]:
-        holes.append(slot_z(a[0], a[1], b[0], b[1], w, z0 - 1, z1 + 1))
-    # cable-tie anchor pairs (strain relief) at both pass-throughs and at the XT60 entry
+        holes.append(slot_z(a[0], a[1], b[0], b[1], w, *zz))
+    # cable-tie anchor pairs (strain relief): obround 2.2 x 4 slots (no sharp corners in acrylic)
     for (tx, ty) in tie_anchor_xy():
         for dx in (-3.0, 3.0):
-            holes.append(box(tx + dx - 1.1, tx + dx + 1.1, ty - 2.0, ty + 2.0, z0 - 1, z1 + 1))
-    # universal grid
+            holes.append(slot_z(tx + dx, ty - 0.9, tx + dx, ty + 0.9, 2.2, *zz))
+    # universal grid (tap-ready)
     mx0, mx1, my0, my1 = D["motor_slot"]
     keep_r = [(mx0, mx1, my0, my1), (D["xt60_x"] - 18, D["xt60_x"] + 18, -yh, -70), mdd_rect()]
-    keep_c = [(x, y, 9.0) for (x, y) in D["pillars"]] + [(x, y, 6.0) for (x, y) in req]
+    keep_r += [(cb["x0"], cb["x1"], cb["y0"], cb["y1"]) for cb in corner_blocks()]
+    keep_c = [(x, y, 9.0) for (x, y) in D["pillars"]] + [(x, y, 6.0) for (x, y) in clr + tapped]
     keep_c += [(x, y, 7.0) for (x, y) in tie_anchor_xy()]
     e = D["grid_edge_min"]
     for (gx, gy) in grid_points(x0 + e, x1 - e, -yh + e, yh - e):
         if free((gx, gy), keep_r, keep_c, margin=3.0):
-            holes.append(cyl_z(D["chassis_grid_hole_d"] / 2, gx, gy, z0 - 1, z1 + 1))
-    c = FDM["mate_clr"]
-    t_ = D["wall_t"]
-    inner = rrect_prism(x0 + t_ + c, x1 - t_ - c, -yh + t_ + c, yh - t_ - c, D["corner_r"] - t_ - c, z1 - 0.01, z1 + 200)
-    adds = [a.common(inner) for a in adds]
-    return cut(fuse([plate] + adds), holes)
+            holes.append(cyl_z(D["chassis_grid_hole_d"] / 2, gx, gy, *zz))
+    return cut(plate, holes)
+
+
+def pillar(i):
+    """Rev F printed add-on (Rev E: integral with the printed chassis): base -> deck column.  Spins onto an M3 x 12 stud
+    that is screwed flush into the tapped chassis; two 10 mm spanner flats; insert holes at both ends."""
+    px, py = D["pillars"][i]
+    z0, z1 = D["z_base_top"], D["z_deck_bot"]
+    r, f, dep = D["pillar_d"] / 2, D["pillar_flats"] / 2, D["pillar_hole_depth"]
+    s = cyl_z(r, px, py, z0, z1).common(box(px - f, px + f, py - r - 1, py + r + 1, z0 - 1, z1 + 1))
+    holes = [cyl_z(INS3, px, py, z0 - 1, z0 + dep), cyl_z(INS3, px, py, z1 - dep, z1 + 1)]
+    return cut(s, holes)
 
 
 def tie_anchor_xy():
@@ -220,108 +240,149 @@ def rocker_clevis():
 
 
 def castor_pad_shim(t=1.0):
+    """Levelling shim under the castor plate. Rev F: 1/2 mm printed, 3/6 mm laser-cut; slots 39-43 mm (MFR 41) so the
+    acrylic web to the shim edge stays ~3 mm."""
     xc, yc = castor_centres()[0]
     zt = D["z_castor_top"]
     pl = hw("castor.plate") / 2
-    body = box(xc - pl, xc + pl, yc - pl, yc + pl, zt - t, zt)
-    holes = castor_slots(xc, yc, FDM["clr_M5"] + 0.6, zt - t - 1, zt + 1)
+    body = rrect_prism(xc - pl, xc + pl, yc - pl, yc + pl, D["laser_plate_r"], zt - t, zt)
+    holes = castor_slots(xc, yc, FDM["clr_M5"] + 0.6, zt - t - 1, zt + 1, rng=D["castor_shim_slots"])
     holes.append(cyl_z(hw("castor.rivet_d") / 2, xc, yc, zt - t - 1, zt + 1))
     return cut(body, holes)
 
 
 # ---------------------------------------------------------------------------
+def rr_cut(x0, x1, y0, y1, z0, z1, r=None):
+    """Rounded-rectangle cut-out (laser parts: no sharp internal corners)."""
+    return rrect_prism(x0, x1, y0, y1, RC if r is None else r, z0, z1)
+
+
+def corner_notch_tool(cb, z0, z1, clr):
+    """Cut-out tool that removes a plate corner around a corner block, with a rounded re-entrant corner."""
+    xa = (cb["x0"] - clr, cb["x0"] + 300.0) if cb["cx"] > 0 else (cb["x1"] - 300.0, cb["x1"] + clr)
+    ya = (cb["y0"] - clr, cb["y0"] + 300.0) if cb["cy"] > 0 else (cb["y1"] - 300.0, cb["y1"] + clr)
+    return rr_cut(xa[0], xa[1], ya[0], ya[1], z0, z1)
+
+
 def deck_plate():
+    """Rev F: 3 mm laser-cut acrylic deck. Pi 5 on M2.5 x 6 F-F standoffs (standard parts), no ribs, corner notches
+    around the enclosure corner blocks."""
     z0, z1 = D["z_deck_bot"], D["z_deck_top"]
+    zz = (z0 - 1, z1 + 1)
     dx0, dx1 = D["deck_x"]
     yh = D["deck_y"]
     plate = rrect_prism(dx0, dx1, -yh, yh, 6.0, z0, z1)
-    adds, holes = [], []
-    # Raspberry Pi 5 standoffs (M2.5 heat-set inserts)
-    rt, rh, rx = D["deck_rib"]
-    adds.append(box(dx0 + 1.0, dx0 + 1.0 + rt, -yh + 6, yh - 6, z1, z1 + rh))                   # rear edge rib
-    for sy in (1, -1):
-        rib = box(dx0 + 6, rx, sy * (yh - 1.0 - rt), sy * (yh - 1.0), z1, z1 + rh)               # side ribs
-        rib = rib.cut([box(px - 6.5, px + 6.5, -yh, yh, z1 - 1, z1 + rh + 1) for (px, py) in D["pillars"] if py * sy > 0])
-        adds.append(rib)
+    holes = [corner_notch_tool(cb, *zz, clr=D["deck_notch_clear"]) for cb in corner_blocks()]
     pi_holes = [pi_to_robot(*h) for h in hw("pi5.holes")]
     for (hx, hy) in pi_holes:
-        adds.append(cyl_z(3.25, hx, hy, z1, z1 + D["pi_standoff_h"]))
-        holes.append(cyl_z(INS25, hx, hy, z1 + D["pi_standoff_h"] - 6.0, z1 + D["pi_standoff_h"] + 1))
+        holes.append(cyl_z(LC25, hx, hy, *zz))
     req = [(x, y) for (x, y) in D["pillars"]]                           # M3 stud pass-through (pillar -> mast post)
     for (hx, hy) in req:
-        holes.append(cyl_z(C3, hx, hy, z0 - 1, z1 + 1))
+        holes.append(cyl_z(LC3, hx, hy, *zz))
     a = D["mdd_access_slot"]
-    holes.append(box(a[0], a[1], a[2], a[3], z0 - 1, z1 + 1))           # screwdriver access to MDD10A terminals
+    holes.append(rr_cut(a[0], a[1], a[2], a[3], *zz))                    # screwdriver access to MDD10A terminals
     for (sx0, sx1, sy0, sy1) in D["deck_slots"]:
-        holes.append(box(sx0, sx1, sy0, sy1, z0 - 1, z1 + 1))
-    # FPC pass slots are not needed (cameras on the deck) ; general grid
-    pi_c = pi_to_robot(hw("pi5.pcb_l") / 2, hw("pi5.pcb_w") / 2)
+        holes.append(rr_cut(sx0, sx1, sy0, sy1, *zz))
     keep_r = [D["mdd_access_slot"]] + list(D["deck_slots"])
-    keep_r += [(dx0, dx0 + 8, -yh, yh), (dx0, rx + 4, yh - 6, yh), (dx0, rx + 4, -yh, -yh + 6)]
+    keep_r += [(cb["x0"] - 3, cb["x1"] + 3, cb["y0"] - 3, cb["y1"] + 3) for cb in corner_blocks()]
     keep_c = [(x, y, 7.0) for (x, y) in pi_holes] + [(x, y, 9.0) for (x, y) in req]
     for (gx, gy) in grid_points(dx0 + 8, dx1 - 8, -yh + 5.5, yh - 5.5):
         if free((gx, gy), keep_r, keep_c, margin=3.0):
-            holes.append(cyl_z(D["deck_grid_hole_d"] / 2, gx, gy, z0 - 1, z1 + 1))
-    return cut(fuse([plate] + adds), holes)
+            holes.append(cyl_z(D["deck_grid_hole_d"] / 2, gx, gy, *zz))
+    return cut(plate, holes)
 
 
 # ---------------------------------------------------------------------------
-def shell():
-    x0, x1, yh, R = D["x_rear"], D["x_front"], D["y_half"], D["corner_r"]
+PANEL_OF_FACE = {("x", 1): "front", ("x", -1): "rear", ("y", 1): "left", ("y", -1): "right"}
+
+
+def panel(face):
+    """Rev F: flat 3 mm acrylic enclosure panel (Rev E: one printed shell). Front/rear span the full width, the side
+    panels fit between them; all four are screwed to the 4 printed corner blocks. Cut-outs are rounded (acrylic)."""
+    x0, x1, yh = D["x_rear"], D["x_front"], D["y_half"]
     t = D["wall_t"]
     zb, zt = D["z_base_top"], D["z_shell_top"]
-    outer = rrect_prism(x0, x1, -yh, yh, R, zb, zt)
-    inner = rrect_prism(x0 + t, x1 - t, -yh + t, yh - t, R - t, zb - 1, zt + 1)
-    s = outer.cut(inner)
-    up = (0, 0, -1)          # printed upside-down
+    s = {"front": box(x1 - t, x1, -yh, yh, zb, zt), "rear": box(x0, x0 + t, -yh, yh, zb, zt),
+         "left": box(x0 + t, x1 - t, yh - t, yh, zb, zt), "right": box(x0 + t, x1 - t, -yh, -yh + t, zb, zt)}[face]
     holes = []
-    for (face, u, z, d) in D["shell_apertures"]:                       # future sensors (parametric, see guide)
-        if face in ("front", "rear"):
-            xf = x1 if face == "front" else x0
-            holes.append(teardrop(d / 2, (xf - 5, u, z), (xf + 5, u, z), up))
-        else:
-            yf = yh if face == "left" else -yh
-            holes.append(teardrop(d / 2, (u, yf - 5, z), (u, yf + 5, z), up))
-    # camera windows (optical clearance - see validation FOV check)
-    rr = D["shell_cam_hole_d"] / 2
-    for yl in cam_lens_y():
-        holes.append(teardrop(rr, (x1 - t - 1, yl, D["cam_z"]), (x1 + 1, yl, D["cam_z"]), up))
-        if D["shell_cam_chamfer"] > 0:
-            holes.append(Part.makeCone(rr, rr + D["shell_cam_chamfer"] + 0.5, D["shell_cam_chamfer"] + 0.5,
-                                       V(x1 - D["shell_cam_chamfer"], yl, D["cam_z"]), V(1, 0, 0)))
-    # battery opening (right side) and XT60 notch - both open at the bottom edge
-    ox0, ox1 = D["bay_open_x"]
-    holes.append(box(ox0, ox1, -yh - 1, -yh + t + 1, zb - 1, zb + D["bay_open_h"]))
-    w = D["xt60_w"] / 2 + FDM["mate_clr"]
-    holes.append(box(D["xt60_x"] - w, D["xt60_x"] + w, -yh - 1, -yh + t + 1, zb - 1, zb + 30.0 + FDM["mate_clr"]))
-    # enclosure screws into the chassis pillars
-    for (px, py) in D["shell_screw_pillars"]:
-        s_ = 1 if py > 0 else -1
-        holes.append(teardrop(C3, (px, s_ * (yh - t - 1), D["shell_screw_z"]), (px, s_ * (yh + 1), D["shell_screw_z"]), up))
-    # ventilation slots (vertical, 4 mm)
-    vw = D["vent_w"]
-    for xs, zr, sides in (((60, 128, 8), (140, 166), (1, -1)),     # Pi / ESP32 level
-                          ((96, 152, 8), (96, 120), (1, -1))):     # driver / buck / fuse level
-        for x in range(xs[0], xs[1] + 1, xs[2]):
-            for s_ in sides:
-                holes.append(box(x - vw / 2, x + vw / 2, s_ * (yh - t - 1), s_ * (yh + 1), zr[0], zr[1]))
+    if face in ("front", "rear"):
+        xa, xb = (x1 - t - 1, x1 + 1) if face == "front" else (x0 - 1, x0 + t + 1)
+
+        def thru(r, u, z):
+            return cyl_x(r, u, z, xa, xb)
+    else:
+        ya, yb = (yh - t - 1, yh + 1) if face == "left" else (-yh - 1, -yh + t + 1)
+
+        def thru(r, u, z):
+            return cyl_y(r, u, z, ya, yb)
+    for (f, u, z, d) in D["shell_apertures"]:                           # future sensors (parametric, see guide)
+        if f == face:
+            holes.append(thru(d / 2, u, z))
+    if face == "front":                                                 # camera windows (optical clearance, V11)
+        for yl in cam_lens_y():
+            holes.append(thru(D["shell_cam_hole_d"] / 2, yl, D["cam_z"]))
+    if face in ("left", "right"):
+        ya, yb = (yh - t - 1, yh + 1) if face == "left" else (-yh - 1, -yh + t + 1)
+        vw = D["vent_w"]
+        for (xs, zr) in D["vents"]:                                     # closed obround vent slots
+            xv = xs[0]
+            while xv <= xs[1] + 1e-6:
+                holes.append(to_xz(slot_z(xv, zr[0] + vw / 2, xv, zr[1] - vw / 2, vw, -yb, -ya)))
+                xv += xs[2]
+    if face == "right":                                                 # battery opening + XT60 notch, open at the bottom
+        ox0, ox1 = D["bay_open_x"]
+        holes.append(to_xz(rr_cut(ox0, ox1, zb - 10.0, zb + D["bay_open_h"], -(-yh + t + 1), -(-yh - 1))))
+        w = D["xt60_w"] / 2 + D["xt60_notch_clr"]
+        holes.append(to_xz(rr_cut(D["xt60_x"] - w, D["xt60_x"] + w, zb - 10.0, zb + 30.0 + D["xt60_notch_clr"],
+                                  -(-yh + t + 1), -(-yh - 1))))
+    for cb in corner_blocks():                                          # screws into the corner-block inserts
+        for key in ("a", "b"):
+            if PANEL_OF_FACE[cb[key]] != face:
+                continue
+            for z in corner_insert_heights(key):
+                holes.append(thru(LC3, cb["cy"] if face in ("front", "rear") else cb["cx"], z))
+    return cut(s, holes)
+
+
+def corner_block_rot(cb):
+    """Print rotation that puts face 'a' on the bed (all 4 blocks print identically)."""
+    return {("x", 1): ((0, 1, 0), 90), ("x", -1): ((0, 1, 0), -90), ("y", 1): ((1, 0, 0), -90),
+            ("y", -1): ((1, 0, 0), 90)}[cb["a"]]
+
+
+def corner_block(i):
+    """Rev F printed add-on: 10 x 10 mm enclosure corner block, full panel height. Inserts: 2 in face 'a', 2 in face 'b'
+    (different heights so they never meet), 1 at the bottom for the chassis screw. Printed lying on face 'a'."""
+    cb = corner_blocks()[i]
+    zb, zt = D["z_base_top"], D["z_shell_top"]
+    s = box(cb["x0"], cb["x1"], cb["y0"], cb["y1"], zb, zt)
+    ax, sg = cb["a"]
+    up = (-sg, 0, 0) if ax == "x" else (0, -sg, 0)                     # print-up (model frame) = inward normal of face a
+    dep = D["corner_ins_depth"]
+    holes = [teardrop(INS3, (cb["cx"], cb["cy"], zb - 1), (cb["cx"], cb["cy"], zb + D["corner_bottom_depth"]), up)]
+    for key in ("a", "b"):
+        fax, fsg = cb[key]
+        for z in corner_insert_heights(key):
+            if fax == "x":
+                xf = cb["x1"] if fsg > 0 else cb["x0"]
+                p0, p1 = (xf + fsg, cb["cy"], z), (xf - fsg * dep, cb["cy"], z)
+            else:
+                yf = cb["y1"] if fsg > 0 else cb["y0"]
+                p0, p1 = (cb["cx"], yf + fsg, z), (cb["cx"], yf - fsg * dep, z)
+            if key == "a":                                              # vertical when printed: plain hole from the bed
+                holes.append(Part.makeCylinder(INS3, dep + 1, V(*p0), V(*p1).sub(V(*p0)).normalize()))
+            else:
+                holes.append(teardrop(INS3, p0, p1, up))
     return cut(s, holes)
 
 
 # ---------------------------------------------------------------------------
 def top_cover():
-    x0, x1, yh, R = D["x_rear"], D["x_front"], D["y_half"], D["corner_r"]
-    t = D["wall_t"]
+    """Rev F: flat 3 mm acrylic cover (no skirt), screwed to the 4 mast posts; rests on the panels and corner blocks."""
+    x0, x1, yh = D["x_rear"], D["x_front"], D["y_half"]
     zt = D["z_shell_top"]
-    plate = rrect_prism(x0, x1, -yh, yh, R, zt, zt + D["cover_t"])
-    c = FDM["mate_clr"]
-    sk_o = rrect_prism(x0 + t + c, x1 - t - c, -yh + t + c, yh - t - c, R - t - c, zt - D["cover_skirt_h"], zt + 0.01)
-    sk_i = rrect_prism(x0 + t + c + 2, x1 - t - c - 2, -yh + t + c + 2, yh - t - c - 2, R - t - c - 2, zt - D["cover_skirt_h"] - 1, zt + 1)
-    skirt = sk_o.cut(sk_i)
-    notches = [cyl_z(D["post_d"] / 2 + 1.0, bx, by, zt - 10, zt + 0.02) for (bx, by) in cover_screw_xy()]
-    skirt = skirt.cut(notches)
-    s = fuse([plate, skirt])
-    holes = [cyl_z(C3, bx, by, zt - 1, zt + 10) for (bx, by) in cover_screw_xy()]
+    s = rrect_prism(x0, x1, -yh, yh, D["laser_plate_r"], zt, zt + D["cover_t"])
+    holes = [cyl_z(LC3, bx, by, zt - 1, zt + 10) for (bx, by) in cover_screw_xy()]
     # fan intake vents above the Active Cooler fan
     fx, fy = hw("cooler.fan_pos")
     f = hw("cooler.fan")
@@ -329,8 +390,17 @@ def top_cover():
     xa, xb = min(a[0], b[0]) - 4, max(a[0], b[0]) + 4
     ya, yb = min(a[1], b[1]) - 4, max(a[1], b[1]) + 4
     xv = xa + 3
+    web = LASER["min_web"] + 1.0
     while xv <= xb - 3:
-        holes.append(slot_z(xv, ya + 2, xv, yb - 2, 3.5, zt - 10, zt + 10))
+        y_lo, y_hi = ya + 2, yb - 2
+        for (sx, sy) in D["payload_cable_slots"]:                       # Rev F: never merge into a cable slot (acrylic)
+            if sx - 15.0 - web - 1.75 < xv < sx + 15.0 + web + 1.75:
+                if sy > 0:
+                    y_hi = min(y_hi, sy - 5.0 - web - 1.75)
+                else:
+                    y_lo = max(y_lo, sy + 5.0 + web + 1.75)
+        if y_hi > y_lo:
+            holes.append(slot_z(xv, y_lo, xv, y_hi, 3.5, zt - 10, zt + 10))
         xv += 7.0
     for (sx, sy) in D["payload_cable_slots"]:                         # payload / UWB cables into the robot
         holes.append(slot_z(sx - 10, sy, sx + 10, sy, 10.0, zt - 10, zt + 10))
@@ -381,9 +451,9 @@ def mast_post(i):
     r = D["post_d"] / 2
     s = cyl_z(r, px, py, z0, z1)
     hs, hd = D["post_hex_socket"]
-    holes = [cyl_z(INS3, px, py, z0 - 1, z0 + 8.0),                               # foot insert (stud)
+    holes = [cyl_z(INS3, px, py, z0 - 1, z0 + D["post_foot_depth"]),                # foot insert (stud B)
              hex_z(hs + 0.2, px, py, z1 - hd, z1 + 1, rot=0),                       # 6 mm hex-key socket (tightening)
-             cyl_z(INS3, px, py, z1 - hd - FDM["insert_M3_l"] - 0.5, z1 - hd + 0.1)]  # head insert (cover screw)
+             cyl_z(INS3, px, py, z1 - hd - D["post_head_depth"], z1 - hd + 0.1)]   # head insert (cover screws, J06/J07)
     return cut(s, holes)
 
 
@@ -392,28 +462,30 @@ def payload_top_z():
 
 
 def payload_plate():
-    """Removable upper expansion plate (20 mm M3 grid) on 4 integral legs that stand on the mast posts.
-    One M3 x 40 per corner clamps plate + cover to the post heads."""
+    """Rev F: removable 3 mm acrylic expansion plate (20 mm M3 grid) on 4 printed 25 mm spacers that stand on the cover
+    over the mast posts. One M3 x 45 per corner clamps plate + spacer + cover to the post head."""
     x0, x1, y0, y1 = D["payload_plate"]
     zc = D["z_shell_top"] + D["cover_t"]
     zb = zc + D["payload_gap"]
     zt = zb + D["payload_t"]
-    R = 10.0
-    plate = rrect_prism(x0, x1, y0, y1, R, zb, zt)
-    rw, rd = D["payload_rib"]
-    rim = rrect_prism(x0, x1, y0, y1, R, zb - rd, zb + 0.01).cut(
-        rrect_prism(x0 + rw, x1 - rw, y0 + rw, y1 - rw, R - rw, zb - rd - 1, zb + 1))
-    legs = [cyl_z(D["post_d"] / 2, px, py, zc, zb + 0.01) for (px, py) in post_xy()]
-    s = fuse([plate, rim] + legs)
-    holes = [cyl_z(C3, px, py, zc - 1, zt + 1) for (px, py) in post_xy()]
+    zz = (zb - 1, zt + 1)
+    s = rrect_prism(x0, x1, y0, y1, 10.0, zb, zt)
+    holes = [cyl_z(LC3, px, py, *zz) for (px, py) in post_xy()]
     for (sx, sy) in D["payload_cable_slots"]:
-        holes.append(slot_z(sx - 10, sy, sx + 10, sy, 10.0, zb - rd - 1, zt + 1))
+        holes.append(slot_z(sx - 10, sy, sx + 10, sy, 10.0, *zz))
     keep_c = [(px, py, 10.0) for (px, py) in post_xy()]
     keep_c += [(sx + dx, sy, 8.0) for (sx, sy) in D["payload_cable_slots"] for dx in (-10, 0, 10)]
     for (gx, gy) in grid_points(x0 + 6, x1 - 6, y0 + 6, y1 - 6):
         if free((gx, gy), circles=keep_c):
-            holes.append(cyl_z(D["deck_grid_hole_d"] / 2, gx, gy, zb - 1, zt + 1))
+            holes.append(cyl_z(D["deck_grid_hole_d"] / 2, gx, gy, *zz))
     return cut(s, holes)
+
+
+def payload_spacer(i):
+    """Rev F printed add-on (Rev E: integral payload-plate leg): 12 mm tube, cover top -> payload plate underside."""
+    px, py = post_xy()[i]
+    zc = D["z_shell_top"] + D["cover_t"]
+    return cut(cyl_z(D["post_d"] / 2, px, py, zc, zc + D["payload_gap"]), [cyl_z(C3, px, py, zc - 1, zc + D["payload_gap"] + 1)])
 
 
 def uwb_zone():
@@ -458,13 +530,15 @@ def battery_end_stop():
     blk = box(xa, xb, y1, y1 + 3.5, z1, z1 + D["batt_guide_h"])
     foot = box(xa, xb, y1, 86.0, z1, z1 + 3.0)
     gus = []
-    for gx in (xc - 4.0, xc + 4.0):
+    for gx in (xa + 2.0, xc + 4.0):                                 # Rev F: clear of the shared motor-mount bolt head
         pts = [V(gx - 1.5, y1 + 3.49, z1 + 2.99), V(gx - 1.5, y1 + 11.0, z1 + 2.99), V(gx - 1.5, y1 + 3.49, z1 + 14.0)]
         gus.append(Part.Face(Part.makePolygon(pts + [pts[0]])).extrude(V(3.0, 0, 0)))
     a = D["batt_adjust"]
     holes = []
-    for nx in grid_nodes_in(xa, xb, 0, 1, inset=4.0)[0]:
-        holes.append(slot_z(nx, 80.0 - a, nx, 80.0 + a, C3 * 2, z1 - 1, z1 + 4))
+    for (nx, ny) in end_stop_nodes():                                # Y-slot on the free grid node(s)
+        holes.append(slot_z(nx, ny - a, nx, ny + a, C3 * 2, z1 - 1, z1 + 4))
+    for (bx, by) in end_stop_shared_bolts():                         # Rev F: open fork over the motor-mount bolt (shared)
+        holes.append(slot_z(bx, by - a, bx, 100.0, C3 * 2, z1 - 1, z1 + 4))
     return cut(fuse([blk, foot] + gus), holes)
 
 
@@ -520,13 +594,10 @@ def xt60_bracket():
 
 
 # ---------------------------------------------------------------------------
-def universal_plate(name, zone, level_z, feet_h=None, imu_slots=False, cable_slot=False):
-    """Universal adapter plate: fixes to the extreme grid nodes inside its outline (any plate fits any grid
-    location with the same node pattern).  With only two (collinear) nodes, unscrewed rest feet are added."""
-    feet_h = D["plate_feet_h"] if feet_h is None else feet_h
+def plate_fix_rest(name, zone):
+    """Fixing points (screwed into the grid through a nylon spacer) and rest points (F-F standoff screwed to the plate
+    only) of a universal plate."""
     x0, x1, y0, y1 = zone
-    zb = level_z + feet_h
-    plate = box(x0, x1, y0, y1, zb, zb + D["plate_t"])
     fix = plate_fix_nodes(zone)
     if len(fix) < 2:
         fix = plate_holes(zone, plate_inset(name, zone))
@@ -540,29 +611,51 @@ def universal_plate(name, zone, level_z, feet_h=None, imu_slots=False, cable_slo
     elif len(ys) == 1:
         sides = [y0 + 5.0, y1 - 5.0] if abs(ys[0] - cy) < 0.25 * (y1 - y0) else [y0 + 5.0 if ys[0] > cy else y1 - 5.0]
         rest = [(x, yr) for yr in sides for x in xs if abs(yr - ys[0]) > 6.0]
-    feet = [cyl_z(4.0, hx, hy, level_z, zb + 0.01) for (hx, hy) in fix + rest]
-    s = fuse([plate] + feet)
-    holes = [cyl_z(C3, hx, hy, level_z - 1, zb + 4) for (hx, hy) in fix]
+    return fix, rest
+
+
+def universal_plate(name, zone, level_z, imu_slots=False, cable_slot=False):
+    """Universal adapter plate, Rev F: 3 mm laser-cut acrylic on standard 6 mm parts (nylon spacers at the fixing nodes,
+    F-F standoffs at the rest points). Fixes to the extreme grid nodes inside its outline (any plate fits any grid
+    location with the same node pattern)."""
+    x0, x1, y0, y1 = zone
+    zb = level_z + D["plate_feet_h"]
+    zz = (zb - 1, zb + D["plate_t"] + 1)
+    s = rrect_prism(x0, x1, y0, y1, D["laser_plate_r"], zb, zb + D["plate_t"])
+    fix, rest = plate_fix_rest(name, zone)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    holes = [cyl_z(LC3, hx, hy, *zz) for (hx, hy) in fix + rest]
     if imu_slots:
         for sx in (-1, 1):
-            holes.append(slot_z(cx + sx * 6.0, cy - 4.0, cx + sx * 10.5, cy - 4.0, 3.2, zb - 1, zb + 4))
-        holes.append(box(cx - 9, cx + 9, cy + 6.0, cy + 9.0, zb - 1, zb + 4))   # header pin clearance slot
-        # engraved +X arrow (0.6 mm deep) so the IMU axes are aligned with base_link
-        holes.append(polygon_prism_z([(cx + 6.0, cy - 12.0), (cx + 0.0, cy - 9.0), (cx + 0.0, cy - 15.0)], zb + 2.4, zb + 3.1))
-        holes.append(box(cx - 6.0, cx + 0.01, cy - 12.8, cy - 11.2, zb + 2.4, zb + 3.1))
+            holes.append(slot_z(cx + sx * 6.0, cy - 4.0, cx + sx * 10.5, cy - 4.0, 3.2, *zz))
+        holes.append(slot_z(cx - 7.5, cy + 7.5, cx + 7.5, cy + 7.5, 3.0, *zz))   # header pin clearance slot (obround)
+        # +X arrow: laser ENGRAVED (engrave_paths), not cut, so the IMU axes are aligned with base_link
     else:
         if cable_slot:
-            holes.append(slot_z(cx - 8, cy, cx + 8, cy, 8.0, zb - 1, zb + 4))
+            holes.append(slot_z(cx - 8, cy, cx + 8, cy, 8.0, *zz))
         circ = [(x, y, 8.0) for (x, y) in fix + rest] + ([(cx, cy, 10.0)] if cable_slot else [])
-        for (gx, gy) in grid_points(x0 + 5, x1 - 5, y0 + 5, y1 - 5, pitch=10.0):
+        for (gx, gy) in grid_points(x0 + 5, x1 - 5, y0 + 8, y1 - 8, pitch=10.0):
             if free((gx, gy), circles=circ):
-                holes.append(cyl_z(C3, gx, gy, zb - 1, zb + 4))
-        for yy in (y0 + 2.5, y1 - 2.5):
+                holes.append(cyl_z(LC3, gx, gy, *zz))
+        keep = [(x, y, LC3 + 2.0 + LASER["min_web"] + 1.0) for (x, y) in fix + rest]   # ligament >= min_web to every hole
+        for yy in (y0 + 3.0, y1 - 3.0):                                 # cable-tie slots (obround 4 x 1.8)
             xx = x0 + 12
             while xx <= x1 - 12:
-                holes.append(box(xx - 2, xx + 2, yy - 0.9, yy + 0.9, zb - 1, zb + 4))
+                if free((xx, yy), circles=keep):
+                    holes.append(slot_z(xx - 1.1, yy, xx + 1.1, yy, 1.8, *zz))
                 xx += 10
     return cut(s, holes)
+
+
+def engrave_paths(name):
+    """Laser ENGRAVE geometry (not cut): closed polylines in robot XY on the top face."""
+    if name != "plate_imu":
+        return []
+    x0, x1, y0, y1 = DECK_PLATES["plate_imu"]
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    # +X arrow (robot forward) so the IMU axes can be aligned with base_link
+    return [[(cx - 6.0, cy - 12.8), (cx + 0.0, cy - 12.8), (cx + 0.0, cy - 15.0), (cx + 6.0, cy - 12.0),
+             (cx + 0.0, cy - 9.0), (cx + 0.0, cy - 11.2), (cx - 6.0, cy - 11.2)]]
 
 
 # ---------------------------------------------------------------------------
@@ -638,15 +731,33 @@ def coupon_tolerance():
 
 
 # ---------------------------------------------------------------------------
-# Registry: name -> (builder, qty, material, print rotation (axis, deg), up-note, release flags)
+# Registry: name -> builder, qty, process, material, print rotation (axis, deg), up-note, release flags
 # release: list of hardware keys that must be verified before the part may be manufactured
+def _laser(fn, t, axis="z", qty=1, blockers=()):
+    """Laser-cut acrylic part: a 2D profile normal to `axis`, sheet thickness t."""
+    return dict(fn=fn, qty=qty, proc="LASER", sheet_t=t, axis=axis, mat="%s %g mm" % (LASER["material"], t), rot=None,
+                walls=0, orient="flat sheet (2D profile, DXF)", supports="-", blockers=list(blockers))
+
+
+T3, T6 = LASER["t_thin"], LASER["t_thick"]
 PARTS = {
-    # name: builder, qty, material, print rotation (axis, deg), up-note, supports, walls (perimeters), release blockers
-    "chassis_plate":   dict(fn=chassis_plate, qty=1, mat="PETG (PLA+ acceptable)", rot=None, walls=5,
-                            orient="Underside on bed, pillars up", supports="None",
-                            blockers=["mdd10a.hole_px", "mdd10a.hole_py"]),
-    # Rev E: motor interface from the MFR drawing -> no measurement blocker left, but the mounts are released only after
-    # the low-material slice coupon C1 has been fitted to a real motor (gate); they form their own print batch.
+    # ---- laser-cut acrylic (Rev F) ----
+    "chassis_plate":   _laser(chassis_plate, T6, blockers=["mdd10a.hole_px", "mdd10a.hole_py"]),
+    "deck_plate":      _laser(deck_plate, T3),
+    "top_cover":       _laser(top_cover, T3),
+    "payload_plate":   _laser(payload_plate, T3),
+    "panel_front":     _laser(lambda: panel("front"), T3, axis="x"),
+    "panel_rear":      _laser(lambda: panel("rear"), T3, axis="x"),
+    "panel_left":      _laser(lambda: panel("left"), T3, axis="y"),
+    "panel_right":     _laser(lambda: panel("right"), T3, axis="y"),
+    "plate_llc":       _laser(lambda: universal_plate("plate_llc", LEVEL1_PLATES["plate_llc"], D["z_base_top"]), T3),
+    "plate_buck":      _laser(lambda: universal_plate("plate_buck", LEVEL1_PLATES["plate_buck"], D["z_base_top"]), T3),
+    "plate_ssd":       _laser(lambda: universal_plate("plate_ssd", DECK_PLATES["plate_ssd"], D["z_deck_top"]), T3),
+    "plate_esp32":     _laser(lambda: universal_plate("plate_esp32", DECK_PLATES["plate_esp32"], D["z_deck_top"]), T3),
+    "plate_imu":       _laser(lambda: universal_plate("plate_imu", DECK_PLATES["plate_imu"], D["z_deck_top"], imu_slots=True), T3),
+    "uwb_adapter_plate": _laser(lambda: universal_plate("uwb_adapter_plate", uwb_zone(), payload_top_z(), cable_slot=True), T3),
+    # ---- 3D printed (FDM) ----
+    # Rev E: motor interface from the MFR drawing -> no measurement blocker left; gate C1 waived by the owner.
     "motor_mount_L":   dict(fn=lambda: motor_mount("L"), qty=1, mat="PETG", rot=((1, 0, 0), -90), walls=5,
                             orient="Outer wall face (6-hole face) on bed", supports="None", gate="C1",
                             blockers=["motor.shaft_offset", "motor.hole_phase", "motor.hole_pcd", "motor.body_d",
@@ -660,16 +771,8 @@ PARTS = {
                             supports="None", blockers=["castor.plate"]),
     "rocker_clevis":   dict(fn=rocker_clevis, qty=1, mat="PETG", rot=((1, 0, 0), 180), walls=5,
                             orient="Mounting face on bed, lugs up", supports="None", blockers=[]),
-    "deck_plate":      dict(fn=deck_plate, qty=1, mat="PLA or PETG", rot=None, walls=4,
-                            orient="Underside on bed, standoffs up", supports="None", blockers=[]),
-    "enclosure_shell": dict(fn=shell, qty=1, mat="PLA or PETG", rot=((1, 0, 0), 180), walls=3,
-                            orient="UPSIDE DOWN: top rim on bed", supports="None", blockers=[]),
-    "top_cover":       dict(fn=top_cover, qty=1, mat="PLA or PETG", rot=((1, 0, 0), 180), walls=3,
-                            orient="Outer (top) face on bed, skirt up", supports="None", blockers=[]),
     "stereo_camera_bracket": dict(fn=camera_bracket, qty=1, mat="PETG (PLA acceptable)", rot=((0, 1, 0), 90), walls=5,
                             orient="Lens-side face on bed", supports="None", blockers=[]),
-    "payload_plate":   dict(fn=payload_plate, qty=1, mat="PETG", rot=((1, 0, 0), 180), walls=4,
-                            orient="UPSIDE DOWN: top face on bed, rib and legs up", supports="None", blockers=[]),
     "xt60_bracket":    dict(fn=xt60_bracket, qty=1, mat="PETG", rot=((1, 0, 0), 90), walls=5,
                             orient="Outer panel face on bed", supports="None", blockers=["xt60.flange"]),
     "battery_guide_rear":  dict(fn=lambda: battery_guide("rear"), qty=1, mat="PETG", rot=None, walls=4,
@@ -678,45 +781,57 @@ PARTS = {
                             orient="As installed: tabs and wall bottom on bed", supports="None", blockers=[]),
     "battery_end_stop": dict(fn=battery_end_stop, qty=1, mat="PETG", rot=None, walls=4,
                             orient="As installed: foot on bed", supports="None", blockers=[]),
-    "plate_llc":       dict(fn=lambda: universal_plate("plate_llc", LEVEL1_PLATES["plate_llc"], D["z_base_top"]), qty=1,
-                            mat="PLA or PETG", rot=((1, 0, 0), 180), walls=3, orient="Top face on bed, feet up",
-                            supports="None", blockers=[]),
-    "plate_buck":      dict(fn=lambda: universal_plate("plate_buck", LEVEL1_PLATES["plate_buck"], D["z_base_top"]), qty=1,
-                            mat="PETG", rot=((1, 0, 0), 180), walls=3, orient="Top face on bed, feet up",
-                            supports="None", blockers=[]),
-    "plate_ssd":       dict(fn=lambda: universal_plate("plate_ssd", DECK_PLATES["plate_ssd"], D["z_deck_top"]), qty=1,
-                            mat="PLA or PETG", rot=((1, 0, 0), 180), walls=3, orient="Top face on bed, feet up",
-                            supports="None", blockers=[]),
-    "plate_esp32":     dict(fn=lambda: universal_plate("plate_esp32", DECK_PLATES["plate_esp32"], D["z_deck_top"]), qty=1,
-                            mat="PLA or PETG", rot=((1, 0, 0), 180), walls=3, orient="Top face on bed, feet up",
-                            supports="None", blockers=[]),
-    "plate_imu":       dict(fn=lambda: universal_plate("plate_imu", DECK_PLATES["plate_imu"], D["z_deck_top"], imu_slots=True),
-                            qty=1, mat="PETG", rot=((1, 0, 0), 180), walls=4, orient="Top face on bed, feet up",
-                            supports="None", blockers=[]),
-    "uwb_adapter_plate": dict(fn=lambda: universal_plate("uwb_adapter_plate", uwb_zone(), payload_top_z(), cable_slot=True),
-                            qty=1, mat="PLA or PETG", rot=((1, 0, 0), 180), walls=3, orient="Top face on bed, feet up",
-                            supports="None", blockers=[]),
     "cable_clip":      dict(fn=cable_clip, qty=6, mat="PLA or PETG", rot=None, walls=3,
                             orient="As installed: base on bed", supports="None", blockers=[]),
 }
 for _i in range(4):
+    # Rev F add-ons that replace the protruding features of the Rev E printed plates (workshop recommendation)
+    PARTS["pillar_%d" % (_i + 1)] = dict(fn=(lambda k=_i: pillar(k)), qty=1, mat="PETG", rot=None, walls=5,
+                                         orient="Standing: either end on bed", supports="None", blockers=[])
+for _i in range(4):
     PARTS["mast_post_%d" % (_i + 1)] = dict(fn=(lambda k=_i: mast_post(k)), qty=1, mat="PETG", rot=None, walls=5,
                                             orient="Standing: foot on bed", supports="None", blockers=[])
+for _i in range(4):
+    PARTS["payload_spacer_%d" % (_i + 1)] = dict(fn=(lambda k=_i: payload_spacer(k)), qty=1, mat="PETG", rot=None, walls=5,
+                                                 orient="Standing: either end on bed", supports="None", blockers=[])
+for _i in range(4):
+    PARTS["corner_block_%d" % (_i + 1)] = dict(fn=(lambda k=_i: corner_block(k)), qty=1, mat="PLA or PETG",
+                                               rot=corner_block_rot(corner_blocks()[_i]), walls=4,
+                                               orient="Lying on its side (face 'a' on bed)", supports="None", blockers=[])
 
 OPTIONAL = {}
 for _t in D["castor_shim_set"]:
-    OPTIONAL["castor_shim_%dmm" % _t] = dict(fn=(lambda t=_t: castor_pad_shim(t)), qty=2, mat="PETG", rot=None, walls=3,
-                                             orient="Flat", supports="None", blockers=[])
+    if _t in D["castor_shim_laser"]:
+        OPTIONAL["castor_shim_%dmm" % _t] = _laser((lambda t=_t: castor_pad_shim(t)), _t, qty=2)
+    else:
+        OPTIONAL["castor_shim_%dmm" % _t] = dict(fn=(lambda t=_t: castor_pad_shim(t)), qty=2, mat="PETG", rot=None,
+                                                 walls=3, orient="Flat", supports="None", blockers=[])
 
+# Fit-test coupons: generated in output/cad/stl/ only (owner decision 2026-12-02: not submitted). Rev F: C4 (printed
+# MDD10A standoffs) removed - the MDD10A sits on standard M2.5 standoffs.
 COUPONS = {
     "C1_motor_face_coupon": dict(fn=coupon_motor_face, qty=1, walls=5, mat="PETG", rot=((1, 0, 0), -90),
                                  orient="6-hole face on bed", supports="None", blockers=[]),
     "C2_castor_pattern_coupon": dict(fn=coupon_castor, qty=1, walls=3, mat="PLA or PETG", rot=None, orient="Flat", supports="None", blockers=[]),
     "C3_xt60_panel_coupon": dict(fn=coupon_xt60, qty=1, mat="PLA or PETG", rot=((1, 0, 0), 90), orient="Flat", supports="None", blockers=[]),
-    "C4_mdd10a_standoff_coupon": dict(fn=coupon_mdd10a, qty=1, mat="PLA or PETG", rot=None, orient="Frame on bed", supports="None", blockers=[]),
     "C5_camera_mount_coupon": dict(fn=coupon_camera, qty=1, walls=3, mat="PLA or PETG", rot=((0, 1, 0), 90), orient="Lens face on bed", supports="None", blockers=[]),
     "C6_fdm_tolerance_coupon": dict(fn=coupon_tolerance, qty=1, walls=3, mat="PETG", rot=None, orient="Flat", supports="None", blockers=[]),
 }
+for _r in (PARTS, OPTIONAL, COUPONS):
+    for _e in _r.values():
+        _e.setdefault("proc", "FDM")
+# Rev F: the 4 instances of each column / block family are one printed design (congruence checked in V01); the print
+# package sends instance 1 four times (one piece per STL file).
+for _fam in ("pillar", "mast_post", "payload_spacer", "corner_block"):
+    for _i in range(2, 5):
+        PARTS["%s_%d" % (_fam, _i)]["same_as"] = "%s_1" % _fam
+
+
+def is_laser(name):
+    for r in (PARTS, OPTIONAL, COUPONS):
+        if name in r:
+            return r[name].get("proc") == "LASER"
+    return False
 
 # teardrop "up" vector bookkeeping for the overhang check (model frame)
 PRINT_UP = {}

@@ -1,4 +1,4 @@
-# Cable routing (Rev E)
+# Cable routing (Rev F)
 
 Drawing: `output/drawings/system/cable_routing_top_view.svg` (generated from `CABLE_ROUTES` in `src/reports.py`).
 
@@ -38,7 +38,10 @@ Drawing: `output/drawings/system/cable_routing_top_view.svg` (generated from `CA
 
 ## Spare capacity
 - Deck slots (45–55, ±10), (120–136, ±34…48) and the MDD10A access slot are sized for 3–4 more USB/I²C/UART cables each.
-- Every grid node on the chassis (Ø4.0) and deck/payload (Ø3.4) takes a 2.5–3.6 mm cable tie or a `cable_clip`
-  (12 × 8 mm channel, bolts across two nodes).
+- Every grid node on the deck and payload plate (Ø3.3, acrylic) takes a 2.5–3.6 mm cable tie or a `cable_clip`
+  (12 × 8 mm channel, bolts across two nodes). On the chassis the grid holes are Ø2.4 tap holes (Rev F), too small for
+  ties: use the tie-anchor slot pairs or a `cable_clip` screwed into two tapped nodes (M3 × 8 + washer).
+- Rev F: acrylic slot edges are smooth (laser-cut) but harder than PETG; still add a grommet or tape where a bundle
+  rests on an edge and vibrates.
 - The payload cable slots (30 × 10 mm) take a USB-C, an Ethernet patch lead and a 4-core sensor cable together.
 - Recommended colour discipline: red/black power, white/grey signal, separate bundles.

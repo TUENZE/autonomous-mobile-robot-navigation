@@ -47,19 +47,31 @@ def clean_dir(d, exts):
 
 
 def export_parts(out):
-    ensure(cad(out, "stl"), cad(out, "step"), cad(out, "fcstd", "parts"))
+    """FDM parts -> print-oriented binary STL; LASER parts (Rev F) -> single-part DXF profile (laser.py). Every part also
+    -> STEP + FCStd in the robot frame."""
+    import laser as L
+    ensure(cad(out, "stl"), cad(out, "step"), cad(out, "fcstd", "parts"), cad(out, "dxf"))
     clean_dir(cad(out, "stl"), (".stl",))
     clean_dir(cad(out, "step"), (".step",))
     clean_dir(cad(out, "fcstd", "parts"), (".fcstd",))
+    clean_dir(cad(out, "dxf"), (".dxf",))
     reg = A.registry()
     shapes = dict(A.printed())
     shapes.update(A.extras())
     manifest = []
     for n, s in shapes.items():
         e = reg[n]
-        po = A.print_oriented(s, e)
-        stl = cad(out, "stl", n + ".stl")
-        write_stl(po, stl)
+        if e.get("proc") == "LASER":
+            pr = A.laser_profile(n)
+            path = cad(out, "dxf", n + ".dxf")
+            L.write_dxf(path, [(pr["contours"], pr["engrave"])], pr["W"], pr["H"])
+            fn, bbox = n + ".dxf", (pr["W"], pr["H"], pr["t"])
+        else:
+            po = A.print_oriented(s, e)
+            path = cad(out, "stl", n + ".stl")
+            write_stl(po, path)
+            b = po.BoundBox
+            fn, bbox = n + ".stl", (b.XLength, b.YLength, b.ZLength)
         s.exportStep(cad(out, "step", n + ".step"))
         doc = App.newDocument(n)
         o = doc.addObject("Part::Feature", n)
@@ -68,11 +80,10 @@ def export_parts(out):
         doc.recompute()
         doc.saveAs(cad(out, "fcstd", "parts", n + ".FCStd"))
         App.closeDocument(doc.Name)
-        b = po.BoundBox
         kind = "production" if n in A.printed() else ("coupon" if n.startswith("C") else "optional")
-        manifest.append(dict(name=n, file=n + ".stl", qty=e["qty"], kind=kind, bbox=(b.XLength, b.YLength, b.ZLength),
+        manifest.append(dict(name=n, file=fn, proc=e.get("proc", "FDM"), qty=e["qty"], kind=kind, bbox=bbox,
                              volume=s.Volume, material=e["mat"], orient=e["orient"], supports=e["supports"],
-                             blockers=e["blockers"], gate=e.get("gate", ""), sha256=sha256(stl)))
+                             sheet_t=e.get("sheet_t"), blockers=e["blockers"], gate=e.get("gate", ""), sha256=sha256(path)))
     return manifest
 
 
@@ -92,28 +103,34 @@ def release_manifest(out, manifest):
     printable design.  The workshop submission itself (renamed STLs + PDF job sheets) is built by
     print_package.py in ../print_submission/."""
     from validate import infill_of
-    csv = ["part,kind,qty,stl,X_mm,Y_mm,Z_mm,material,infill,walls,orientation,supports,readiness,release_gate,open_items"]
+    csv = ["part,process,kind,qty,file,X_mm,Y_mm,Z_mm,material,infill,walls,orientation,supports,readiness,release_gate,open_items"]
     md = ["# Manufacturing release manifest (auto-generated, internal)", "",
-          "Units mm. One STL per design in `output/cad/stl/`, already in print orientation (Z = build height). "
-          "This is the engineering record; the files to e-mail to the workshop are in `print_submission/`.", "",
-          "| # | Part | Kind | Qty | X | Y | Z | Material | Infill | Walls | Orientation (already applied) | Supports | Readiness | Release gate | Open items |",
-          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+          "Units mm. Rev F: two processes. **FDM** = 3D printed: one STL per design in `output/cad/stl/`, already in print "
+          "orientation (X / Y / Z = as printed, Z = build height). **LASER** = laser-cut acrylic: one DXF per design in "
+          "`output/cad/dxf/` (X / Y = profile, Z = sheet thickness). This is the engineering record; the files for the "
+          "workshops are in `print_submission/`.", "",
+          "| # | Part | Process | Kind | Qty | X | Y | Z | Material | Infill | Walls | Orientation / form | Supports | Readiness | Release gate | Open items |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for i, m in enumerate(manifest, 1):
         m["status"], _ = release_status(m)
         x, y, z = m["bbox"]
-        inf = "%d %%" % round(100 * infill_of(m["name"]))
-        wl = A.registry()[m["name"]].get("walls", 3)
+        las = m.get("proc") == "LASER"
+        inf = "-" if las else "%d %%" % round(100 * infill_of(m["name"]))
+        wl = "-" if las else "%d" % A.registry()[m["name"]].get("walls", 3)
         rd = m.get("readiness", "")
         oi = "" if not rd.startswith("BLOCKED") else m.get("readiness_reason", "")
         gt = (("coupon %s - WAIVED by owner" % m["gate"]) if m["gate"] in D.get("waived_gates", {}) else ("coupon %s PASS" % m["gate"])) if m.get("gate") else "-"
-        csv.append('%s,%s,%d,%s,%.1f,%.1f,%.1f,"%s",%s,%d,"%s",%s,"%s","%s","%s"' % (m["name"], m["kind"], m["qty"], m["file"], x, y, z,
-                                                                                   m["material"], inf, wl, m["orient"], m["supports"], rd, gt, oi))
-        md.append("| %d | `%s` | %s | %d | %.1f | %.1f | %.1f | %s | %s | %d | %s | %s | **%s** | %s | %s |" % (
-            i, m["name"], m["kind"], m["qty"], x, y, z, m["material"], inf, wl, m["orient"], m["supports"], rd, gt, oi))
-    md += ["", "Readiness classes: READY FOR PRINT; READY FOR FIT TEST (coupons); BLOCKED - MEASUREMENT REQUIRED (a critical "
-           "input is not yet verified on the real hardware, see `docs/MEASUREMENT_CHECKLIST.md`); BLOCKED - DESIGN REVISION "
-           "REQUIRED (a geometry check failed). Release gate: the part may be sent only after the named fit-test coupon has "
-           "passed on the real hardware (Rev E: motor mounts after C1). Re-run `./run_pipeline.sh` after any change.", ""]
+        csv.append('%s,%s,%s,%d,%s,%.1f,%.1f,%.1f,"%s",%s,%s,"%s",%s,"%s","%s","%s"' % (
+            m["name"], m.get("proc", "FDM"), m["kind"], m["qty"], m["file"], x, y, z, m["material"], inf, wl, m["orient"],
+            m["supports"], rd, gt, oi))
+        md.append("| %d | `%s` | %s | %s | %d | %.1f | %.1f | %.1f | %s | %s | %s | %s | %s | **%s** | %s | %s |" % (
+            i, m["name"], m.get("proc", "FDM"), m["kind"], m["qty"], x, y, z, m["material"], inf, wl, m["orient"],
+            m["supports"], rd, gt, oi))
+    md += ["", "Readiness classes: READY FOR PRINT / READY FOR CUTTING; READY FOR FIT TEST (coupons); BLOCKED - MEASUREMENT "
+           "REQUIRED (a critical input is not yet verified on the real hardware, see `docs/MEASUREMENT_CHECKLIST.md`); "
+           "BLOCKED - DESIGN REVISION REQUIRED (a geometry check failed). Release gate: the part may be sent only after the "
+           "named fit-test coupon has passed on the real hardware (motor mounts: C1, waived by the owner 2026-12-02). "
+           "Re-run `./run_pipeline.sh` after any change.", ""]
     with open(os.path.join(out, "MANUFACTURING_MANIFEST.csv"), "w") as f:
         f.write("\n".join(csv) + "\n")
     with open(os.path.join(out, "MANUFACTURING_MANIFEST.md"), "w") as f:
@@ -206,21 +223,9 @@ def _dxf_from_edges(edges, path):
 
 
 def export_dxf(out):
-    """2D cutting profiles of the plate-type parts (section through the plate)."""
-    ensure(cad(out, "dxf"))
-    specs = [("chassis_plate", D["z_base_bot"] + 1.0), ("deck_plate", D["z_deck_bot"] + 1.0),
-             ("top_cover", D["z_shell_top"] + 1.5), ("rocker_beam", D["z_castor_top"] + 5.0)]
-    files = []
-    for n, z in specs:
-        s = A.printed()[n]
-        sec = s.slice(V(0, 0, 1), z)
-        edges = []
-        for w in sec:
-            edges += w.Edges
-        p = cad(out, "dxf", n + "_profile.dxf")
-        _dxf_from_edges(edges, p)
-        files.append(p)
-    return files
+    """Rev F: the DXF files are the laser-cutting profiles written by export_parts (one per acrylic design)."""
+    d = cad(out, "dxf")
+    return sorted(os.path.join(d, f) for f in os.listdir(d) if f.endswith(".dxf")) if os.path.isdir(d) else []
 
 
 # ---------------------------------------------------------------------------
@@ -256,10 +261,13 @@ HOLE_NAMES = {}
 
 
 def _hole_table(shape):
+    from params import LASER
     names = {FDM["clr_M2"]: "M2 clearance", FDM["clr_M25"]: "M2.5 clearance", FDM["clr_M3"]: "M3 clearance",
              FDM["clr_M4"]: "M4 clearance", FDM["clr_M5"]: "M5 clearance", FDM["insert_M3_d"]: "M3 heat-set insert",
              FDM["insert_M25_d"]: "M2.5 heat-set insert", FDM["selftap_M2_d"]: "M2 self-tap pilot", 5.6: "M5 pivot (free)",
-             5.3: "M5 pivot (snug)", 37.6: "Motor gearbox collar", 14.0: "Motor boss clearance", 20.0: "Castor rivet recess"}
+             5.3: "M5 pivot (snug)", 37.6: "Motor gearbox collar", 14.0: "Motor boss clearance", 20.0: "Castor rivet recess",
+             LASER["clr_M3"]: "M3 clearance (laser, drawn)", LASER["tap_M3"]: "M3 tap hole (laser, drawn; tap M3)",
+             16.0: "Camera window"}
     groups = {}
     seen = set()
     for f in shape.Faces:
@@ -338,7 +346,10 @@ def drawings(out, manifest):
         m = mf.get(n, {})
         bb = m.get("bbox", (0, 0, 0))
         e = reg[n]
-        tb = ["Part: %s      Qty: %s      Material: %s" % (n, e["qty"], e["mat"]),
+        las = e.get("proc") == "LASER"
+        tb = ["Part: %s      Qty: %s      Process: %s      Material: %s" % (n, e["qty"], "LASER CUT" if las else "3D PRINT (FDM)", e["mat"]),
+              ("Profile %.1f x %.1f mm, sheet %.1f mm      DXF: output/cad/dxf/%s.dxf (red = cut, blue = engrave)" % (bb[0], bb[1], bb[2], n))
+              if las else
               "As-printed bbox X/Y/Z: %.1f x %.1f x %.1f mm      Orientation: %s      Supports: %s" % (bb[0], bb[1], bb[2], e["orient"], e["supports"]),
               "Release: %s%s" % (m.get("readiness") or m.get("status", ""),
                                  ((" - release gate %s waived by the owner (2026-12-02): no fit test before printing" % m["gate"])

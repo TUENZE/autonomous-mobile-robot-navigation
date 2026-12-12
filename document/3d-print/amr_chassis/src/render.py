@@ -82,21 +82,25 @@ def render_all(out):
     hw_body = [(tris_of(h["shape"]), h["color"], 1.0) for h in hw if h["kind"] == "body"]
     env = [(tris_of(h["shape"], 1.5), h["color"], 0.18) for h in hw if h["kind"] in ("envelope",) and not h["name"].endswith("_service")]
     full = list(printed_items.values()) + hw_body
-    upper = ("enclosure_shell", "top_cover", "payload_plate", "uwb_adapter_plate")
-    no_shell = [v for k, v in printed_items.items() if k not in upper] + hw_body
+    from assembly import ENCLOSURE
+    upper = ("top_cover", "payload_plate", "uwb_adapter_plate") + ENCLOSURE + tuple("payload_spacer_%d" % i for i in range(1, 5))
+    up_hw = ("nuts_under_payload", "spacers_uwb_adapter_plate", "uwb_env")
+    no_shell = [v for k, v in printed_items.items() if k not in upper] + \
+               [(tris_of(h["shape"]), h["color"], 1.0) for h in hw if h["kind"] == "body" and h["name"] not in up_hw]
     no_deck = [v for k, v in printed_items.items() if k not in upper + ("deck_plate", "plate_ssd", "plate_esp32", "plate_imu",
                                                                         "stereo_camera_bracket") and not k.startswith("mast_post")]
     no_deck += [(tris_of(h["shape"]), h["color"], 1.0) for h in hw if h["kind"] == "body" and h["name"] not in
-                ("pi5", "camera_0", "camera_1")]
+                ("pi5", "camera_0", "camera_1", "pi5_standoffs", "pi5_screws_below_deck", "nuts_under_deck",
+                 "spacers_plate_ssd", "spacers_plate_esp32", "spacers_plate_imu") + up_hw]
     files = []
-    jobs = [("01_assembly_iso_front_left.png", full, 22, -50, "Complete assembly (enclosure + cover fitted)"),
+    jobs = [("01_assembly_iso_front_left.png", full, 22, -50, "Complete assembly, Rev F (acrylic panels + cover fitted)"),
             ("02_assembly_iso_rear_right.png", full, 22, -135, "Complete assembly - rear right (battery opening, XT60)"),
             ("03_internal_deck_level.png", no_shell, 28, -55, "Enclosure and cover hidden - deck level (Pi 5, stereo bracket)"),
             ("04_internal_chassis_level.png", no_deck, 35, -60, "Deck hidden - chassis level (battery guides, MDD10A, XT60, grid)"),
             ("05_side_view.png", full, 0, -90, "Side elevation (from left, -Y view)"),
             ("06_front_view.png", full, 0, 0, "Front elevation (camera windows)"),
             ("07_top_view.png", no_shell, 90, -90, "Plan view without enclosure"),
-            ("08_underside.png", full, -35, -60, "Underside (motor mounts, castor spacers, grid)"),
+            ("08_underside.png", full, -35, -60, "Underside (motor mounts, rocker, tapped grid - nothing protrudes in the rocker zone)"),
             ("09_envelopes_overlay.png", no_shell + env, 28, -55, "Packaging / service envelopes (translucent) on deck & chassis")]
     for fn, items, el, az, t in jobs:
         p = os.path.join(out, "renders", fn)
@@ -149,15 +153,19 @@ def render_exploded(out, pr=None, hw=None):
     hw = hw or A.hardware()
 
     def lift(n):
-        if n == "payload_plate" or n.startswith(("uwb_adapter", "uwb_env")):
+        if n == "payload_plate" or n.startswith(("uwb_adapter", "uwb_env", "nuts_under_payload", "spacers_uwb")):
             return 440.0
+        if n.startswith("payload_spacer"):
+            return 395.0
         if n == "top_cover":
             return 350.0
-        if n == "enclosure_shell":
+        if n.startswith(("panel_", "corner_block")):
             return 265.0
-        if n.startswith(("deck_plate", "plate_ssd", "plate_esp32", "plate_imu", "stereo_camera", "mast_post", "pi5", "camera_")):
+        if n.startswith(("deck_plate", "plate_ssd", "plate_esp32", "plate_imu", "stereo_camera", "mast_post", "pi5", "camera_",
+                         "nuts_under_deck", "spacers_plate_ssd", "spacers_plate_esp32", "spacers_plate_imu")):
             return 130.0
-        if n.startswith(("chassis_plate", "battery", "mdd10a", "xt60", "plate_llc", "plate_buck", "cable_clip")):
+        if n.startswith(("chassis_plate", "battery", "mdd10a", "xt60", "plate_llc", "plate_buck", "cable_clip", "pillar_",
+                         "spacers_plate_llc", "spacers_plate_buck", "corner_screws")):
             return 50.0
         return 0.0
     exploded = []
@@ -169,6 +177,6 @@ def render_exploded(out, pr=None, hw=None):
             t_ = h["shape"].copy(); t_.translate(App.Vector(0, 0, lift(h["name"])))
             exploded.append((tris_of(t_), h["color"], 1.0))
     p = os.path.join(out, "renders", "13_exploded_assembly.png")
-    draw(exploded, p, 16, -55, "Exploded assembly: drive/castors - chassis level - deck level - shell - cover - payload plate",
+    draw(exploded, p, 16, -55, "Exploded assembly (Rev F): drive/castors - acrylic chassis + pillars - deck - panels + corner blocks - cover - payload",
          size=(12, 15))
     return p

@@ -1,14 +1,15 @@
-"""Workshop print submission: renamed STLs (one physical piece per file) + one PDF job sheet per batch.
+"""Workshop submission: renamed STLs (one physical piece per file) + one PDF job sheet per batch (3D printing), and the
+laser-cutting package (laser_package.py).
 
 Workshop rules (technician e-mail, Nov 2026): STL files only (no STEP/ZIP), one piece per STL, X/Y/Z size and
-special instructions (way up, supports, ...) for every piece.  Regenerated on every pipeline run:
+special instructions (way up, supports, ...) for every piece.  Rev F (workshop reply 2026-12-02): flat plates are
+laser-cut from acrylic (contact: the electronics-workshop laser technician), only the 3D parts are printed.
+Regenerated on every pipeline run:
 
     print_submission/
-      README.md                  for the student: what to send, release status, ready-to-paste e-mail text
-      1_fit_test_coupons/        attach every file of ONE folder to one e-mail (STL files + the PDF)
-      2_vehicle_parts/
-      3_motor_mounts_after_C1/   Rev E: released only after coupon C1 has been fitted to a real motor
-      4_levelling_shims/
+      README.md                  for the student: what to send to whom, ready-to-paste e-mail texts
+      AMR_RevF_3D_print/         -> 3D-print technician: every STL + the PDF job sheet
+      AMR_RevF_laser_cut/        -> laser technician: sheet-layout DXFs + PDF (+ the same pieces as single-part DXFs)
 
 A batch gets a DRAFT job sheet (watermark, BLOCKED marks) when any of its parts is not RELEASED
 (export.release_status) or when this build's printability checks V01-V04 did not all PASS, so the sheet can never
@@ -33,16 +34,20 @@ SUPERVISOR = "Steve Greedy"                             # logbook title page
 PROJECT_TITLE = "Autonomous Robot for Assessing Wheelchair Accessibility"
 PROGRAMME = "BEng Electrical and Electronic Engineering, final-year project"
 PROJECT = "BEng EEE final-year project - autonomous wheelchair-accessibility survey robot"
-REVISION = "Rev E"
+REVISION = "Rev F"
+# Both packages have been sent (3D print to Alex; laser cut to Adam on 2026-12-03 14:19). They are never rebuilt: the
+# pipeline only proves that the current design still produces exactly these files (and V20 that nobody edited them).
+FROZEN_BATCHES = ("AMR_RevF_3D_print", "AMR_RevF_laser_cut")
 LAYER = "0.2 mm layer height, 4 top + 4 bottom layers, walls (perimeters) as listed per part"
 
-# Owner decision 2026-12-02: no fit-test coupons; the whole vehicle (vehicle parts, both motor mounts, levelling
-# shims) goes to the workshop as ONE batch with ONE PDF. The coupon STLs are still generated in output/cad/stl/.
+# Owner decision 2026-12-02: no fit-test coupons. Rev F (same day, workshop reply): the 3D-printed parts go to the
+# 3D-print technician as ONE batch with ONE PDF; the flat parts are laser-cut (laser_package.py).
 BATCHES = [
-    dict(key="AMR_RevE_whole_vehicle", kinds=("production", "optional"), title="Whole vehicle",
-         pdf="AMR_whole_vehicle_job_sheet.pdf", details_only=True,
-         purpose="Every printed part of the robot: chassis, motor mounts, castor rocker, electronics deck, enclosure, "
-                 "expansion structure, small mounting plates, cable clips and the castor levelling shims (S1-S4)."),
+    dict(key="AMR_RevF_3D_print", kinds=("production", "optional"), title="Robot parts",
+         pdf="AMR_RevF_3D_print_job_sheet.pdf", details_only=True,
+         purpose="The 3D parts of the robot only: motor mounts, castor rocker, camera bracket, battery guides, XT60 "
+                 "bracket, columns (pillars, mast posts, spacers), enclosure corner blocks, cable clips and the two thin "
+                 "levelling shims. The flat plates are laser-cut separately."),
 ]
 BATCH_PREFIXES = ("1_", "2_", "3_", "4_", "5_", "AMR_")   # stale batch folders (older layouts) are removed every run
 
@@ -80,6 +85,8 @@ ON_BED = {
     "battery_guide_front": "As installed: tabs and wall bottom on bed",
     "battery_end_stop": "As installed: foot on bed",
     "cable_clip": "Flat base on bed, arch up",
+    "pillar": "Standing on either end", "payload_spacer": "Standing on either end",
+    "corner_block": "Lying on its side (as supplied)", "mast_post": "Standing: foot on bed",
     "mast_post_1": "Standing: foot on bed", "mast_post_2": "Standing: foot on bed",
     "mast_post_3": "Standing: foot on bed", "mast_post_4": "Standing: foot on bed",
     "castor_shim_1mm": "Flat on bed", "castor_shim_2mm": "Flat on bed", "castor_shim_3mm": "Flat on bed",
@@ -118,9 +125,13 @@ NOTES = {
     "battery_guide_front": "Battery guide rail (mirror image of the rear one).",
     "battery_end_stop": "Adjustable battery end stop.",
     "cable_clip": "Cable clip; please print 6 (six identical files).",
-    "mast_post_": "Structural post (4 identical files). PETG, 60 % infill: it carries the top plate.",
-    "castor_shim_": "Thin flat castor shim, two of each thickness (1, 2, 3, 5 mm). The robot uses one 3 mm shim under each "
-                    "castor; the others are for levelling.",
+    "mast_post": "Structural post (4 identical files). PETG, 60 % infill: it carries the top plate.",
+    "pillar": "Column between the chassis plate and the deck (4 identical files). PETG, 60 % infill. The two flats are "
+               "for a spanner.",
+    "payload_spacer": "Spacer tube under the top plate (4 identical files). PETG, 60 % infill.",
+    "corner_block": "Corner block of the enclosure (4 identical files). It joins the laser-cut panels. Printed lying on its "
+                     "side so the screw holes need no support.",
+    "castor_shim_": "Thin flat castor shim (1 mm and 2 mm, two of each). The 3 mm and 6 mm shims are laser-cut.",
     "C1_motor_face_coupon": "Slice of the real motor mount (same geometry, about 20 g): checks the motor screws, shaft "
                             "boss, gearbox fit and shaft position before the full mounts are sent. PETG, 5 walls, as the "
                             "real mounts.",
@@ -286,17 +297,19 @@ PREAMBLE = r"""\documentclass[10pt,a4paper]{article}
 \setlength{\parindent}{0pt}
 \pagestyle{fancy}\fancyhf{}
 \renewcommand{\headrulewidth}{0.4pt}\renewcommand{\footrulewidth}{0.4pt}
-\fancyhead[L]{\small\textbf{AMR robot chassis}\ \textperiodcentered\ 3D print job sheet\ \textperiodcentered\ %(batch)s}
+\fancyhead[L]{\small\textbf{AMR robot chassis}\ \textperiodcentered\ %(sheetname)s\ \textperiodcentered\ %(batch)s}
 \fancyhead[R]{\small %(status_short)s}
-\fancyfoot[L]{\footnotesize\color{muted}Units mm \textperiodcentered\ scale 100\,\%% \textperiodcentered\ one piece per STL file \textperiodcentered\ %(rev)s, %(date)s}
+\fancyfoot[L]{\footnotesize\color{muted}Units mm \textperiodcentered\ scale 100\,\%% \textperiodcentered\ %(footnote)s \textperiodcentered\ %(rev)s, %(date)s}
 \fancyfoot[R]{\footnotesize\color{muted}Page \thepage\ of \pageref*{LastPage}}
 \newcommand{\chip}[2]{\tikz[baseline=(c.base)]\node[fill=#1,text=white,rounded corners=1.2pt,inner xsep=3pt,inner ysep=1.6pt,font=\footnotesize\bfseries](c){#2};}
-\hypersetup{pdftitle={AMR chassis - 3D print job sheet - %(batch)s},pdfauthor={%(author)s}}
+\hypersetup{pdftitle={AMR chassis - %(sheetname)s - %(batch)s},pdfauthor={%(author)s}}
 \begin{document}
 """
 
 
-GEOM_CHECKS = ("V01", "V02", "V03", "V04")      # solid validity, STL watertight/1 shell, bed fit, support-free
+GEOM_CHECKS = ("V01", "V02", "V03", "V04")
+from params import FDM as _FDM
+FDM_BED = _FDM["bed"]      # solid validity, STL watertight/1 shell, bed fit, support-free
 
 
 def _status_box(batch, items, geom_fail):
@@ -464,7 +477,8 @@ def _summary(batch, items, date):
              big["bbox"][0], big["bbox"][1], big["bbox"][0] + 8, big["bbox"][1] + 10),
          r"\textcolor{muted}{Tallest part} & %.0f\,mm (%s) \\" % (tall["bbox"][2], tall["id"]),
          r"\textcolor{muted}{All parts} & scale 100\,\%%; already in print orientation (print as supplied); \textbf{no support material}; %s \\" % tex(LAYER),
-         r"\textcolor{muted}{Filament, approx.} & %d\,g in total \\ \bottomrule\end{tabularx}\par\vspace{3mm}" % total_g]
+         r"\textcolor{muted}{Filament, approx.} & %d\,g in total \\" % total_g,
+         r"\textcolor{muted}{Not in this job} & the flat plates (chassis, deck, cover, panels, small plates) are laser-cut from acrylic separately (%s) \\ \bottomrule\end{tabularx}\par\vspace{3mm}" % REVISION]
     mats = {}
     for it in items:
         mats.setdefault(it["mclass"], []).append(it)
@@ -485,7 +499,8 @@ def job_sheet_tex(batch, items, date, geom_fail=()):
     draft = any(it["hold"] for it in items) or bool(geom_fail)
     s = PREAMBLE % dict(
         watermark=(r"\usepackage[text={DRAFT},color={red!11},scale=1.15]{draftwatermark}" if draft else ""),
-        batch=tex(batch["title"]), rev=REVISION, date=date, author=tex(SUBMITTER),
+        batch=tex(batch["title"]), rev=REVISION, date=date, author=tex(SUBMITTER), sheetname="3D print job sheet",
+        footnote="one piece per STL file",
         status_short=(r"\textbf{\color{warn}DRAFT: not for printing yet}" if draft else r"\textbf{\color{ok}Ready to print}"))
     if not batch.get("details_only"):                # owner 2026-12-02: the workshop PDF holds only the part details
         s += _cover(batch, items, date, geom_fail) + "\n" + _table(batch, items, draft) + "\n"
@@ -519,13 +534,20 @@ def _items(out, manifest, kinds):
 
 def _items_kind(out, manifest, kind):
     shapes = dict(A.printed()); shapes.update(A.extras())
-    sel = [m for m in manifest if m["kind"] == kind]
+    sel = [m for m in manifest if m["kind"] == kind and m.get("proc", "FDM") == "FDM"]      # Rev F: printed parts only
+    reg = A.registry()
+    extra = {}
+    for m in sel:                                    # Rev F: congruent instances are printed as copies of instance 1 (V01)
+        if reg[m["name"]].get("same_as"):
+            extra[reg[m["name"]]["same_as"]] = extra.get(reg[m["name"]]["same_as"], 0) + m["qty"]
+    sel = [m for m in sel if not reg[m["name"]].get("same_as")]
     if kind == "production":
         sel.sort(key=lambda m: (mat_class(m["material"]) == "any", -round(m["bbox"][0] * m["bbox"][1], -1)))
     items = []
     for i, m in enumerate(sel, 1):
         pid = {"production": "P%02d" % i, "optional": "S%d" % i}.get(kind, m["name"].split("_")[0])
-        base = ("AMR_" + m["name"]) if kind == "coupon" else ("AMR_%s_%s" % (pid, m["name"]))
+        label = m["name"][:-2] if m["name"] in extra else m["name"]
+        base = ("AMR_" + m["name"]) if kind == "coupon" else ("AMR_%s_%s" % (pid, label))
         status, open_items = E.release_status(m)
         groups = []
         for o in open_items:
@@ -533,10 +555,12 @@ def _items_kind(out, manifest, kind):
             if g not in groups:
                 groups.append(g)
         mass, _ = printed_mass(m["name"], shapes[m["name"]], density=1.27)
-        items.append(dict(id=pid, name=m["name"], base=base, file=base + ".stl", qty=m["qty"], bbox=tuple(m["bbox"]),
+        items.append(dict(id=pid, name=label, base=base, file=base + ".stl", qty=m["qty"] + extra.get(m["name"], 0), bbox=tuple(m["bbox"]),
                           material=m["material"], mclass=mat_class(m["material"]),
-                          infill=round(100 * infill_of(m["name"])), walls=walls_of(m["name"]), on_bed=ON_BED.get(m["name"], m["orient"]),
-                          note=NOTES.get(m["name"]) or next((v for k, v in NOTES.items() if k.endswith("_")
+                          infill=round(100 * infill_of(m["name"])), walls=walls_of(m["name"]),
+                          on_bed=ON_BED.get(label) or ON_BED.get(m["name"]) or next((v for k, v in ON_BED.items() if k.endswith("_")
+                                                                and m["name"].startswith(k)), m["orient"]),
+                          note=NOTES.get(label) or NOTES.get(m["name"]) or next((v for k, v in NOTES.items() if k.endswith("_")
                                                              and m["name"].startswith(k)), ""),
                           hold=m.get("readiness", "").startswith("BLOCKED"), readiness=m.get("readiness", ""), groups=groups,
                           why=" and ".join(WHY.get(g, g) for g in groups), status=status, mass=mass,
@@ -545,27 +569,21 @@ def _items_kind(out, manifest, kind):
 
 
 def _email(batch, items, draft):
-    n = len(items)
-    big = max(items, key=lambda it: it["bbox"][0] * it["bbox"][1])
+    """Concise reply to the 3D-print technician (owner preference 2026-12-02: short e-mails)."""
     n = sum(it["qty"] for it in items)
-    lines = ["Subject: 3D print request - final-year project robot chassis - %s (%d STL files)" % (batch["title"].lower(), n), "",
+    big = max(items, key=lambda it: max(it["bbox"][:2]))
+    total_g = round(sum(it["mass"] * it["qty"] for it in items) / 5.0) * 5          # same rounding as the PDF summary
+    lines = ["Subject: Re: 3D print request - final-year project robot (revised: %d small parts)" % n, "",
              "Hi Alex,", "",
-             "Following your guidelines, I have attached %d STL files (one piece per file) for my final-year project robot, "
-             "plus a PDF job sheet (%s) with a picture, the X/Y/Z size, material, infill and the way up for every piece."
-             % (n, batch["pdf"]), ""]
-    lines += ["This is the complete set of printed parts for the robot. The three largest parts (chassis plate, enclosure "
-              "shell, top cover) have a %.0f x %.0f mm footprint - could you confirm that your printer can take them, and "
-              "that PETG is available for the parts marked PETG? If either is a problem, please let me know before printing "
-              "and I will adapt the files." % big["bbox"][:2], ""]
-    lines += ["For all pieces: 100 % scale, already in print orientation (please print as supplied), no support material, "
-              + LAYER + ". Holes are sized for heat-set inserts; I will fit the inserts myself.", ""]
-    for it in items:
-        ob = it["on_bed"] if it["on_bed"].startswith("UPSIDE") else it["on_bed"][0].lower() + it["on_bed"][1:]
-        fn = it["file"] if it["qty"] == 1 else "%s_1of%d.stl ... %s_%dof%d.stl (%d identical files)" % (
-            it["base"], it["qty"], it["base"], it["qty"], it["qty"], it["qty"])
-        lines.append("- %s: %.1f x %.1f x %.1f mm, %s, %d %% infill; %s" % (
-            fn, it["bbox"][0], it["bbox"][1], it["bbox"][2], it["material"], it["infill"], ob))
-    lines += ["", "Thanks,", SUBMITTER]
+             "Thanks for the advice. I have redesigned the robot as you suggested: the flat plates are now laser-cut from "
+             "acrylic (I will contact Adam Woodruff about those), and only the 3D parts are left for printing.", "",
+             "Please disregard my previous files. The revised job is attached: %d STL files (one piece per file) and a PDF "
+             "job sheet with the size, material, infill and orientation of every piece." % n, "",
+             "- The largest part is %.0f x %.0f mm, so it fits a standard printer (no large-bed machine needed)."
+             % tuple(sorted(big["bbox"][:2], reverse=True)),
+             "- All parts are already in print orientation and need no support material.",
+             "- About %d g of filament in total, mostly PETG." % total_g, "",
+             "Many thanks,", SUBMITTER]
     return "\n".join(lines)
 
 
@@ -575,13 +593,23 @@ def build(out, print_dir, manifest, log=print, results=()):
     geom_fail = ["%s %s" % (v, res.get(v, "not run")) for v in GEOM_CHECKS if res.get(v) != "PASS"]
     os.makedirs(print_dir, exist_ok=True)
     for d in os.listdir(print_dir):                  # current and stale batch folders (older revisions) are rebuilt / removed
-        if d.startswith(BATCH_PREFIXES) and os.path.isdir(os.path.join(print_dir, d)):
+        if d.startswith(BATCH_PREFIXES) and d not in FROZEN_BATCHES and os.path.isdir(os.path.join(print_dir, d)):
             shutil.rmtree(os.path.join(print_dir, d), ignore_errors=True)
     pdflatex = _pdflatex()
     summary = []
     for b in BATCHES:
         items = _items(out, manifest, b["kinds"])
         bdir = os.path.join(print_dir, b["key"])
+        if b["key"] in FROZEN_BATCHES and os.path.isdir(bdir):
+            from collections import Counter
+            have = Counter(E.sha256(os.path.join(bdir, f)) for f in os.listdir(bdir) if f.lower().endswith(".stl"))
+            need = Counter(E.sha256(it["src"]) for it in items for _ in range(it["qty"]))
+            same = have == need
+            summary.append((b, items, not same))
+            log("print batch", b["key"], "FROZEN (already sent):", "identical to this build" if same else "DIFFERS")
+            if not same:
+                log("WARNING: the submitted print job differs from the parts generated now")
+            continue
         os.makedirs(bdir)
         for it in items:                              # workshop rule: one physical piece per STL file
             for q in range(it["qty"]):
@@ -617,33 +645,76 @@ def build(out, print_dir, manifest, log=print, results=()):
         if geom_fail:
             log("WARNING: printability checks not all PASS (%s): job sheets marked DRAFT" % ", ".join(geom_fail))
         log("print batch", b["key"], sum(it["qty"] for it in items), "files", "DRAFT" if draft else "READY")
-    _readme(print_dir, summary, date)
+    import laser_package as LP
+    if LP.KEY in FROZEN_BATCHES and os.path.isdir(os.path.join(print_dir, LP.KEY)):
+        # build into a scratch folder and compare every DXF with the files that were sent
+        tmpd = tempfile.mkdtemp(prefix="amr_laser_check_")
+        try:
+            laser = LP.build(out, tmpd, manifest, lambda *a: None, results, date)
+
+            def dxfs(root):
+                return {os.path.relpath(os.path.join(dp, f), root): E.sha256(os.path.join(dp, f))
+                        for dp, _, fs in os.walk(root) for f in fs if f.lower().endswith(".dxf")}
+            same = dxfs(os.path.join(tmpd, LP.KEY)) == dxfs(os.path.join(print_dir, LP.KEY))
+        finally:
+            shutil.rmtree(tmpd, ignore_errors=True)
+        laser["frozen"], laser["same"] = True, same
+        log("laser batch", LP.KEY, "FROZEN (sent 2026-12-03):", "every DXF identical to this build" if same else "DIFFERS")
+        if not same:
+            log("WARNING: the laser files that were sent differ from the parts generated now")
+    else:
+        laser = LP.build(out, print_dir, manifest, log, results, date)
+    _readme(print_dir, summary, date, laser)
 
 
-def _readme(print_dir, summary, date):
-    L = ["# Print submission (auto-generated, do not edit)", "",
+def _readme(print_dir, summary, date, laser=None):
+    import laser_package as LP
+    L = ["# Workshop submission (auto-generated, do not edit)", "",
          "Generated %s from design %s by `run_pipeline.sh`. Re-run the pipeline after any change in `src/params.py`; "
-         "this folder is rebuilt from scratch (sizes, pictures, PDF and e-mail text stay in sync with the CAD)." % (date, REVISION), "",
-         "## What to send", "",
-         "| Folder | Contents | Status |", "|---|---|---|"]
+         "folders that have already been sent are never rebuilt: the pipeline only proves that the design still produces "
+         "exactly those files (V20 and the package check)." % (date, REVISION), "",
+         "Rev F follows the 3D-print technician's reply (2026-12-02): the flat plates are laser-cut from acrylic and only the "
+         "3D parts are printed. **Two packages, two technicians:**", "",
+         "| Folder | Send to | Contents | Status |", "|---|---|---|---|"]
     for b, items, draft in summary:
         nh = sum(it["hold"] for it in items)
-        L.append("| `%s/` | %d STL + `%s` | %s |" % (
-            b["key"], sum(it["qty"] for it in items), b["pdf"],
-            ("**DRAFT**: %d part(s) BLOCKED - MEASUREMENT REQUIRED" % nh) if draft else "**READY to send**"))
-    L += ["", "How to send: one new e-mail to the workshop, attach **every file in that folder** (all `.stl` files and the "
-          "`.pdf`), do not zip, and paste the e-mail text below (it repeats the X/Y/Z size and the way up of every piece).", ""]
+        if b["key"] in FROZEN_BATCHES:
+            st = "**DIFFERS from the parts generated now - check V20**" if draft else "**sent - identical to this build**"
+        else:
+            st = ("**DRAFT**: %d part(s) BLOCKED - MEASUREMENT REQUIRED" % nh) if draft else "**READY to send**"
+        L.append("| `%s/` | 3D-print technician (Alex Ottway) | %d STL + `%s` | %s |" % (
+            b["key"], sum(it["qty"] for it in items), b["pdf"], st))
+    if laser:
+        if laser.get("frozen"):
+            st = "**sent 2026-12-03 - every DXF identical to this build**" if laser["same"] else \
+                "**DIFFERS from the parts generated now - check before cutting**"
+        else:
+            st = "**DRAFT**" if laser["draft"] else "**READY to send**"
+        L.append("| `%s/` | laser-cutting technician (Adam Woodruff, electronics workshop) | %s | %s |" % (
+            laser["key"], laser["contents"], st))
+    if summary[0][0]["key"] in FROZEN_BATCHES and laser and laser.get("frozen"):
+        L += ["", "Both jobs have been sent; nothing to send. Status 2026-12-08: the laser technician cuts the 6 mm parts "
+              "(chassis plate + 2 shims) from workshop stock; the 3 mm sheet comes with the workshop's bulk Tilgear order "
+              "(agreed with Mark Birkin). The all-6 mm Rev G files e-mailed on 2026-12-08 are **not** to be cut "
+              "(`revisions/RevG_2026-12-08/`).", ""]
+    else:
+        L += ["", "How to send the 3D-print job: reply to Alex's e-mail, attach **every file in `%s/`** (all `.stl` files "
+              "and the `.pdf`), do not zip." % summary[0][0]["key"], ""]
     for b, items, draft in summary:
         mb = sum(os.path.getsize(it["src"]) * it["qty"] for it in items) / 1e6
         L += ["Attachment size: about %.1f MB of STL files plus the PDF." % mb, ""]
-    L += ["## Check against the workshop rules (Alex Ottway's e-mail, `document/3d-print/document/email1.jpg`)", "",
+    if laser:
+        L += LP.readme_lines(laser)[2:] if laser.get("frozen") else LP.readme_lines(laser)
+    L += ["## 3D print: check against the workshop rules (Alex Ottway's e-mail, `document/3d-print/document/email1.jpg`)", "",
           "| Rule | How this submission meets it |", "|---|---|",
           "| STL files only (no .step, no .zip) | only binary `.stl` files plus the PDF job sheet; nothing zipped |",
           "| Only 1 piece per STL file; multiple files are OK | every file is one closed solid (V01/V02); parts needed more than "
           "once are separate files (`_1of6` ... `_6of6`, `_1of2`, `_2of2`) |",
-          "| X/Y/Z or bounding-box dimensions for each piece | in the PDF (one card per part) and in the e-mail text |",
-          "| Special instructions (way up, no support material ...) | every STL is already in print orientation; the PDF and the "
-          "e-mail give the face on the bed, material, infill and walls; no part needs support material (V04) |", ""]
+          "| X/Y/Z or bounding-box dimensions for each piece | in the PDF (one card per part) |",
+          "| Special instructions (way up, no support material ...) | every STL is already in print orientation; the PDF gives "
+          "the face on the bed, material, infill and walls; no part needs support material (V04) |",
+          "| (reply 2026-12-02) flat parts better laser cut; large parts limited to one machine | all flat plates moved to the "
+          "laser package; every printed part fits a standard %.0f x %.0f mm bed (V03) |" % FDM_BED[:2], ""]
     for b, items, draft in summary:
         holds = [it for it in items if it["hold"]]
         if holds:
@@ -653,12 +724,18 @@ def _readme(print_dir, summary, date):
                 L.append("| %s | `%s` | %s | %s |" % (it["id"], it["file"], it["why"], "; ".join(CLEAR.get(g, g) for g in it["groups"])))
             L.append("")
     L += ["## Not included on purpose", "",
-          "- Fit-test coupons C1-C6: owner decision 2026-12-02, the whole vehicle is printed directly without them. Their STL "
-          "files are still generated in `output/cad/stl/` if a fit test is wanted later.",
-          "- STEP / FCStd / DXF files: the workshop takes STL only. They are in `output/cad/`.", ""]
-    L += ["## E-mail text", ""]
+          "- Fit-test coupons: owner decision 2026-12-02. Their STL files are still generated in `output/cad/stl/`.",
+          "- STEP / FCStd files: the workshops take STL (printing) and DXF (laser). They are in `output/cad/`.",
+          "- Superseded Rev E print files: `revisions/RevE_2026-12-02/SUPERSEDED_print_submission_RevE_DO_NOT_PRINT.zip`.",
+          "- Rev G (all 6 mm, not adopted): `revisions/RevG_2026-12-08/SUPERSEDED_RevG_laser_cut_DO_NOT_CUT.zip`.", ""]
+    if any(b["key"] not in FROZEN_BATCHES for b, _i, _d in summary) or (laser and not laser.get("frozen")):
+        L += ["## E-mail texts", ""]
     for b, items, draft in summary:
-        L += ["### %s%s" % (b["title"], " (DRAFT: do not send until the BLOCKED items are cleared)" if draft else ""), "",
-              "```text", _email(b, items, draft), "```", ""]
+        if b["key"] in FROZEN_BATCHES:
+            continue                                  # already sent
+        L += ["### To Alex Ottway (3D printing)%s" % (" - DRAFT: do not send until the BLOCKED items are cleared" if draft else ""),
+              "", "```text", _email(b, items, draft), "```", ""]
+    if laser and not laser.get("frozen"):
+        L += ["### To Adam Woodruff (laser cutting): reply to his message of 2026-12-03", "", "```text", laser["email"], "```", ""]
     with open(os.path.join(print_dir, "README.md"), "w") as f:
         f.write("\n".join(L))

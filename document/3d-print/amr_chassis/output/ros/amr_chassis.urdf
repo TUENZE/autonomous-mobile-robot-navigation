@@ -78,7 +78,7 @@
   <joint name="camera_left_joint" type="fixed">
     <parent link="base_link" />
     <child link="camera_left_link" />
-    <origin xyz="0.1764 0.0600 0.1395" rpy="0.00000 0.00000 0.00000" />
+    <origin xyz="0.1764 0.0600 0.1385" rpy="0.00000 0.00000 0.00000" />
   </joint>
   <link name="camera_left_optical_frame" />
   <joint name="camera_left_optical_joint" type="fixed">
@@ -90,7 +90,7 @@
   <joint name="camera_right_joint" type="fixed">
     <parent link="base_link" />
     <child link="camera_right_link" />
-    <origin xyz="0.1764 -0.0600 0.1395" rpy="0.00000 0.00000 0.00000" />
+    <origin xyz="0.1764 -0.0600 0.1385" rpy="0.00000 0.00000 0.00000" />
   </joint>
   <link name="camera_right_optical_frame" />
   <joint name="camera_right_optical_joint" type="fixed">
@@ -102,19 +102,19 @@
   <joint name="imu_joint" type="fixed">
     <parent link="base_link" />
     <child link="imu_link" />
-    <origin xyz="-0.0200 -0.0040 0.1251" rpy="0.00000 0.00000 0.00000" />
+    <origin xyz="-0.0200 -0.0040 0.1241" rpy="0.00000 0.00000 0.00000" />
   </joint>
   <link name="uwb_tag_link" />
   <joint name="uwb_tag_joint" type="fixed">
     <parent link="base_link" />
     <child link="uwb_tag_link" />
-    <origin xyz="0.0600 0.0400 0.2045" rpy="0.00000 0.00000 0.00000" />
+    <origin xyz="0.0600 0.0400 0.2035" rpy="0.00000 0.00000 0.00000" />
   </joint>
   <link name="payload_plate_link" />
   <joint name="payload_plate_joint" type="fixed">
     <parent link="base_link" />
     <child link="payload_plate_link" />
-    <origin xyz="0.0900 0.0000 0.1905" rpy="0.00000 0.00000 0.00000" />
+    <origin xyz="0.0900 0.0000 0.1895" rpy="0.00000 0.00000 0.00000" />
   </joint>
   <link name="left_motor_link">
     <visual>
@@ -200,7 +200,7 @@
   <joint name="deck_joint" type="fixed">
     <parent link="base_link" />
     <child link="deck_link" />
-    <origin xyz="0.0000 0.0000 0.1145" rpy="0.00000 0.00000 0.00000" />
+    <origin xyz="0.0000 0.0000 0.1135" rpy="0.00000 0.00000 0.00000" />
   </joint>
   <link name="chassis_link" />
   <joint name="chassis_joint" type="fixed">

@@ -11,7 +11,8 @@ import FreeCAD as App
 import Part
 from cadlib import box, cyl_x, cyl_y, cyl_z, hex_z, fuse, V
 from params import (HW, D, hw, wheel_axial, pi_to_robot, mdd_rect, mdd_holes, castor_centres, cam_lens_y, motor_body_z,
-                    expansion_zone_boxes, castor_shim_stack)
+                    expansion_zone_boxes, castor_shim_stack, clevis_bolt_xy, corner_blocks, joints, solve_joint,
+                    NUT_H, LASER)
 
 GREY, DARK, RED, GREEN, BLUE, YEL, ORANGE, WHITE = (
     (0.6, 0.6, 0.62), (0.15, 0.15, 0.17), (0.8, 0.1, 0.1), (0.1, 0.55, 0.2),
@@ -100,7 +101,80 @@ def castor(side):
            _item("castor_swivel_" + side, sweep, "rotating", 0, GREY)]
     if s_stack > 0.01:
         shims = box(xc - pl / 2, xc + pl / 2, yc - pl / 2, yc + pl / 2, H, H + s_stack)
-        out.append(_item("castor_shims_" + side, shims, "body", round(pl * pl * s_stack * 1.27e-3 * 0.6, 1), (0.3, 0.52, 0.76)))
+        out.append(_item("castor_shims_" + side, shims, "body", round(pl * pl * s_stack * LASER["density"] * 1e-3 * 0.85, 1),
+                         (0.62, 0.80, 0.92)))
+    return out
+
+
+def _stack(x, y, z_face, down, parts):
+    """Coaxial cylinders stacked away from a face: parts = [(radius, height)], down = True -> towards -Z."""
+    out, z = [], z_face
+    for r, h in parts:
+        z1 = z - h if down else z + h
+        out.append(cyl_z(r, x, y, min(z, z1), max(z, z1)))
+        z = z1
+    return out
+
+
+def fasteners():
+    """Rev F: standard standoffs / spacers and every fastener part outside a clamped stack where it could clash (under the
+    chassis = rocker roll zone, under the deck, under the payload plate). Geometry for V05 / V06 / V13 / V16 only; the
+    mass is inside the 180 g wiring / fastener allowance."""
+    import parts as P
+    zb0, zb1 = D["z_base_bot"], D["z_base_top"]
+    zd0, zd1 = D["z_deck_bot"], D["z_deck_top"]
+    J = {j["id"]: (j, solve_joint(j)) for j in joints()}
+
+    def prot(jid):                                       # largest thread protrusion past the nyloc (tolerance case)
+        return max(J[jid][1]["engage"][2], 0.0)
+    GOLD = (0.80, 0.65, 0.25)
+    out = []
+    w7, w6 = (3.5, 0.5), (3.0, 0.5)                      # M3 / M2.5 washers (OD 7 / 6, 0.5 thick)
+    # MDD10A: M2.5 x 8 F-F hex standoffs, pan-head screws + washers from below the chassis
+    out.append(_item("mdd10a_standoffs", fuse([cyl_z(2.9, x, y, zb1, zb1 + D["mdd_standoff_h"]) for (x, y) in mdd_holes()]),
+                     "body", 0.0, GOLD))
+    out.append(_item("mdd10a_screws_below", fuse(sum([_stack(x, y, zb0, True, [w6, (2.5, 1.75)]) for (x, y) in mdd_holes()], [])),
+                     "body", 0.0, GREY))
+    # corner blocks: button-head screws + washers from below the chassis (outside the rocker zone)
+    out.append(_item("corner_screws_below", fuse(sum([_stack(cb["cx"], cb["cy"], zb0, True, [w7, (2.85, 1.65)])
+                                                      for cb in corner_blocks()], [])), "body", 0.0, GREY))
+    # motor-mount bolts: socket heads + washers ON TOP of the chassis (Rev F: the shared one sits on the end-stop foot)
+    from params import end_stop_shared_bolts
+    shared = end_stop_shared_bolts()
+    heads = []
+    for (bx, by) in D["mm_bolts"]:
+        for s_ in (1, -1):
+            z0 = zb1 + (3.0 if (bx, s_ * by) in shared else 0.0)
+            heads += _stack(bx, s_ * by, z0, False, [w7, (2.75, 3.0)])
+    out.append(_item("motor_mount_bolt_heads", fuse(heads), "body", 0.0, GREY))
+    # rocker clevis: socket-head screws + washers under the 5 mm clevis plate
+    out.append(_item("clevis_screws_below", fuse(sum([_stack(x, y, zb0 - 5.0, True, [w7, (2.75, 3.0)])
+                                                      for (x, y) in clevis_bolt_xy()], [])), "body", 0.0, GREY))
+    # Raspberry Pi 5: M2.5 x 6 F-F standoffs on the deck, screw heads + washers under the deck
+    pis = [pi_to_robot(*h) for h in hw("pi5.holes")]
+    out.append(_item("pi5_standoffs", fuse([cyl_z(2.9, x, y, zd1, zd1 + D["pi_standoff_h"]) for (x, y) in pis]), "body", 0.0, GOLD))
+    out.append(_item("pi5_screws_below_deck", fuse(sum([_stack(x, y, zd0, True, [w6, (2.5, 1.75)]) for (x, y) in pis], [])),
+                     "body", 0.0, GREY))
+    # small plates: nylon spacers (fixing nodes) and F-F standoffs (rest points) under each plate
+    for name, zone, level in [(n, z, D["z_base_top"]) for n, z in P.LEVEL1_PLATES.items()] + \
+                             [(n, z, D["z_deck_top"]) for n, z in P.DECK_PLATES.items()] + \
+                             [("uwb_adapter_plate", P.uwb_zone(), P.payload_top_z())]:
+        fix, rest = P.plate_fix_rest(name, zone)
+        sp = [cyl_z(3.25, x, y, level, level + D["plate_feet_h"]) for (x, y) in fix]
+        sp += [cyl_z(3.2, x, y, level, level + D["plate_feet_h"]) for (x, y) in rest]
+        out.append(_item("spacers_" + name, fuse(sp), "body", 0.0, (0.95, 0.95, 0.90)))
+    # nyloc nuts + thread protrusion under the deck (deck plates J14, stereo bracket J15) and under the payload plate (J18)
+    nut = lambda jid: [w7, (3.2, NUT_H["M3"]), (1.5, prot(jid))]
+    under_deck = []
+    for name in P.DECK_PLATES:
+        fix, _r = P.plate_fix_rest(name, P.DECK_PLATES[name])
+        under_deck += sum([_stack(x, y, zd0, True, nut("J14")) for (x, y) in fix], [])
+    under_deck += sum([_stack(x, y, zd0, True, nut("J15")) for (x, y) in P.cam_foot_holes()], [])
+    out.append(_item("nuts_under_deck", fuse(under_deck), "body", 0.0, GREY))
+    zp0 = D["z_shell_top"] + D["cover_t"] + D["payload_gap"]
+    fix, _r = P.plate_fix_rest("uwb_adapter_plate", P.uwb_zone())
+    out.append(_item("nuts_under_payload", fuse(sum([_stack(x, y, zp0, True, nut("J18")) for (x, y) in fix], [])),
+                     "body", 0.0, GREY))
     return out
 
 
@@ -257,5 +331,5 @@ def all_hardware():
     items = []
     for s in ("L", "R"):
         items += motor(s) + drive_train(s) + castor(s)
-    items += battery() + mdd10a() + pi5() + cameras() + misc() + pivot_bolt()
+    items += battery() + mdd10a() + pi5() + cameras() + misc() + pivot_bolt() + fasteners()
     return items

@@ -5,8 +5,8 @@
 | Project | Autonomous Robot for Assessing Wheelchair Accessibility (BEng FYP, Enze TU) |
 | Item | Self-built differential-drive platform: printed chassis, motor mounts, castor rocker, electronics deck, stereo-camera bracket, removable enclosure |
 | CAD system | FreeCAD 1.1.4 (headless `freecadcmd`), fully script-generated from `src/params.py` |
-| Revision reviewed | **Rev A** (baseline, `revisions/RevA_initial/`) → corrected to **Rev B** (`revisions/RevB_2026-12-01/`) → **Rev C** (`revisions/RevC_2026-12-01/`, owner decisions, §4a) → **Rev D** (`revisions/RevD_2026-12-02/`, modular research platform, §4b) → **Rev E** (current `src/`, `output/`: manufacturer-verified motor and castor interfaces, §4c; evidence in `REV_E_REVISION_REPORT.md`) |
-| Review date | 2026-12-01 (Rev A–C), 2026-12-02 (Rev D, Rev E) |
+| Revision reviewed | **Rev A** (baseline, `revisions/RevA_initial/`) → corrected to **Rev B** (`revisions/RevB_2026-12-01/`) → **Rev C** (`revisions/RevC_2026-12-01/`, owner decisions, §4a) → **Rev D** (`revisions/RevD_2026-12-02/`, modular research platform, §4b) → **Rev E** (`revisions/RevE_2026-12-02/`, manufacturer-verified motor and castor interfaces, §4c; `REV_E_REVISION_REPORT.md`) → **Rev F** (current `src/`, `output/`: laser-cut acrylic plates + printed add-ons after the workshop's reply, §4d; `REV_F_REVISION_REPORT.md`) |
+| Review date | 2026-12-01 (Rev A–C), 2026-12-02 (Rev D, Rev E, Rev F) |
 
 ## 1. Scope and starting point
 
@@ -31,27 +31,29 @@ All checks run on the generated geometry (`src/validate.py`), not on parameter v
 
 | ID | Check | Method |
 |---|---|---|
-| V01 | Solid validity | `isValid`, one closed solid per part |
+| V01 | Solid validity | `isValid`, one closed solid per part; Rev F: the 4 instances of each repeated printed design are congruent |
 | V02 | STL integrity | Binary STLs re-read from disk: watertight, manifold, no self-intersection, 1 shell, normals consistent, volume within 1 % of B-rep |
-| V03 | Printer bed | Print-oriented bounding box vs 225 × 185 × 200 mm (Ultimaker S3 minus margin) |
+| V03 | Printer bed | Print-oriented bounding box of every printed part vs a standard 200 × 190 × 180 mm bed (Rev F; Rev B–E: 225 × 185 × 200) |
 | V04 | Support-free printing | Outward mesh facets steeper than 45° and B-rep bridge spans, evaluated in print orientation |
 | V05 | Static interference | Exact boolean intersection between every printed part, hardware body, packaging envelope, service zone and rotating envelope (94 candidate pairs) |
 | V06 | Clearances | `distToShape` for 28 critical pairs (wheel, castor swivel, adapter, cover/fan, …) |
 | V07 | Tool access | 66 tool corridors (hex key / screwdriver / spanner cylinders) for every fastener type, in the relevant maintenance state, plus battery slide-out and XT60 plug space |
-| V08 | Hole conformance | Hole centres extracted from generated cylindrical faces and compared with the drawings (motor, Pi 5, MDD10A, CM3, baseline) |
+| V08 | Hole conformance | Hole centres extracted from generated cylindrical faces and compared with the drawings (motor, Pi 5, MDD10A, CM3, baseline); Rev F: every screw axis crossing two or more parts (plates, add-ons, brackets) exists in each, coaxial < 0.01 mm |
 | V09 | Drive train | Shaft/adapter/wheel axial stack-up with the MFR tolerances (Rev E): set screws on the D-flat, adapter-boss gap, shaft engagement, M3 thread depth with length/print tolerances, boss clearance; castor shim stack and levelling window |
 | V10 | Mass / stability | Mass properties of every part, CG, wheel loads, tip-back, braking, 8° ramp, lateral tip, speed, step climbing |
 | V11 | Optics | 66 × 41° FOV frustums of both cameras intersected with every robot solid; window margin analysis |
 | V12 | Cooling / FPC | Vent open area over the Pi 5 fan, intake gap, camera FPC route length |
 | V13 | Rocker | Rocker + castors rotated through the full articulation range (±3.7° in Rev D), then past the stop, against the chassis, clevis and pivot bolt |
-| V14 | Structure | Beam-theory hand calculations of the governing load cases (chassis bending, motor mount, stall torque, rocker at the bore and slots, XT60 bracket, mast posts, insert pull-out); in-layer vs across-layer allowables. **Not FEA** |
+| V14 | Structure | Beam- and plate-theory hand calculations of the governing load cases (chassis bending, motor mount, stall torque, rocker at the bore and slots, XT60 bracket, mast posts, insert pull-out); in-layer vs across-layer allowables for PETG; Rev F: acrylic at the thinnest sheet, static (crazing) stress limit, washer bearing / pull-through, tapped studs, payload plate. **Not FEA** |
 | V15 | Expansion | Every reserved expansion envelope intersected with every part, body, envelope and sweep; reserved area per level |
 | V16 | Ground clearance | Lowest point of every non-rolling part above the floor datum (wheel rolling radius); motor clocking study; worst-case estimate |
 | V17 | Drive axes | Boss-clearance and gearbox-bore axes of both printed mounts, shaft / gearbox / wheel axes of the hardware models and the URDF wheel joints and motor collision geometry extracted and compared (coaxial, mirror-symmetric, shaft-down on both sides) |
-| R | Reproducibility | Two independent pipeline runs give byte-identical STL files (SHA-256) |
+| V18 | Laser parts (Rev F) | Each acrylic part is a pure 2D profile (volume = area × t); its DXF is read back and boolean-compared with the B-rep face; no sharp re-entrant corners; no merged (non-convex) internal cut-outs; ligament ≥ 2.0 mm; feature ≥ 1.8 mm; sheet fit; nesting |
+| V19 | Fastener stack-ups (Rev F) | Every bolted joint: a standard screw length that satisfies engagement / no-bottoming / no-protrusion / nyloc rules with ±0.5 mm on every acrylic layer; studs; castor bolt table |
+| R | Reproducibility | Two independent pipeline runs give byte-identical STL and DXF files (SHA-256) |
 
-**Rev E result: V01–V17 PASS** (`output/validation/VALIDATION_REPORT.md`); reproducibility is re-checked in every
-`--repro` run. Rev D: V01–V16 PASS. Rev B and Rev C: V01–V13 PASS, reproducibility PASS.
+**Rev F result: V01–V19 PASS** (`output/validation/VALIDATION_REPORT.md`); reproducibility is re-checked in every
+`--repro` run. Rev E: V01–V17 PASS. Rev D: V01–V16 PASS. Rev B and Rev C: V01–V13 PASS, reproducibility PASS.
 Rev A result: V04 WARN, V05 FAIL (13 clashes), V07 FAIL (16 blocked), V10 FAIL (`revisions/RevA_initial/VALIDATION_REPORT.md`).
 
 Two defects were also found in the validation tooling during the review and corrected:
@@ -60,44 +62,49 @@ Two defects were also found in the validation tooling during the review and corr
 
 Both are logged as IR-25 so the evidence is not overstated.
 
-## 3. Design summary (current state, Rev E)
+## 3. Design summary (current state, Rev F)
 
 - **Frame:** X forward, Y left, Z up. Origin on the floor below the drive-axle midpoint (`base_footprint`). Drive axle at
   Z = 32.5 (`base_link`). The 20 mm mounting grid is aligned to this origin.
 - **Size:** chassis 222 × 180 mm; track 247.0 mm; overall width over the wheel screws 281.6 mm. Chassis underside
-  Z = 95, chassis top 101, deck top 147, cover top 194, payload-plate top 223 mm. Rev E raised every level by 3 mm
-  (nominal castor shim). Every printed part fits a 230 × 190 bed; the 188 mm rocker beam is printed diagonally.
+  Z = 95, chassis top 101, deck top 146, cover top 194, payload-plate top 222 mm.
+- **Manufacturing (Rev F):**
+  - flat plates are **laser-cut cast acrylic**: chassis 6 mm; deck, cover, payload plate, 4 enclosure panels and 6 small
+    plates 3 mm; 3 / 6 mm shims;
+  - the 3D parts are **printed**, and each fits a standard 200 × 190 mm bed;
+  - standoffs and spacers are **standard parts**.
 - **Drive:** rear-wheel drive with two castors at the front. A hard stop (ESP32 stop command / watchdog, dynamic
-  braking) pitches load onto the castors instead of nose-diving: V10 pitch-forward needs 3.5 m/s² (conservative castor trail); the robot cannot
-  wheelie because it slips first.
+  braking) pitches load onto the castors instead of nose-diving. The robot cannot wheelie because it slips first.
 - **Motor (MFR drawing, Rev E):** FIT0185 / GB37Y3530 with gearbox Ø37 and can Ø34.5. Output shaft Ø6 D (5.5 across
   the flat, flat 12 mm long). Boss Ø12 × 5.8 ± 0.3; face → tip 21.0 ± 0.5. Shaft **7 ± 0.1 mm eccentric**, bisecting
   two of the 6 × M3 holes on PCD 31.
-- **Motor mount:** 5.5 mm face wall with the 6 × M3 pattern at the MFR coordinates (V08 < 0.01 mm). Motor clocked
-  **shaft-down**: gearbox axis 7 mm above the wheel axle. 22 mm collar (Ø37.6 bore) **open along the underside**; the
-  mount is cut flat at the nominal gearbox bottom (Z 21.0), so the bracket never sits below the motor. 4 × M3 into
-  inserts. Printed with the whole vehicle: the owner waived the C1 coupon gate (2026-12-02); the first fit check is
-  done on the printed mount at assembly.
-- **Wheel adapter:** inner end 3.5 mm from the mount wall (feeler), so both set screws are fully on the D-flat for
-  every shaft within the MFR tolerances. Shaft engagement 11.5–12.5 mm.
-- **Castor rocker:** both W0960 castors (MFR: 76 mm, 55 × 55 plate, 41 × 41 pattern, 8 × 6 slots, 40 kg) on one PETG
-  beam. The beam pivots on a longitudinal M5 bolt in a printed clevis. Castors at y = ±65 mm, with 10 mm between the
-  conservative 60 mm swivel sweeps (the drawing implies about 48.8 mm). Roll stop ±3.7°. The pad underside is a frozen
-  datum at 79 mm = 76 + **3 mm nominal shim**; the 1/2/3/5 mm shims level castors from 68 to 79 mm without a reprint.
-- **Chassis plate (6 mm):** insert-ready 20 mm M3 grid (Ø4.0). MDD10A on 8 mm M2.5 standoffs. 4 integrated pillars.
-  Separate motor-power (right) and encoder (left) pass-throughs; 5 cable-tie anchor pairs. The battery sits on two
-  adjustable guide rails (±4 mm) with an adjustable end stop and straps under the pack.
-- **Deck (4 mm, edge ribs):** Pi 5 + Active Cooler on 6 mm M2.5 standoffs. Stereo bracket and universal module plates
-  sit on grid nodes. Screwdriver slot above the MDD10A terminals. The deck is clamped to the pillars by the mast posts.
-- **Mast posts and payload plate:** 4 Ø12 posts on the pillar tops carry the cover and a removable 4 mm payload plate
-  (20 mm grid). **Allowable payload 0.35 kg** (Rev E; V10 conservative 0.39 kg, see IR-41). The UWB module sits on an
-  adapter plate on it.
+- **Motor mount (printed):** 5.5 mm face wall with the 6 × M3 pattern at the MFR coordinates (V08 < 0.01 mm). Motor
+  clocked **shaft-down**: gearbox axis 7 mm above the wheel axle. The collar is open along the underside and the mount is
+  cut flat at the gearbox bottom (Z 21.0). Fixed by M3 × 10 + washer from the top through the acrylic into 4 inserts.
+  The C1 gate is waived by the owner; the first fit check is done at assembly.
+- **Wheel adapter:** inner end 3.5 mm from the mount wall (feeler), so both set screws sit fully on the D-flat for
+  every shaft within the MFR tolerances.
+- **Castor rocker (printed):** both W0960 castors on one PETG beam, pivoting on an M5 bolt in a printed clevis.
+  - Castors at y = ±65 mm; roll stop ±3.7°.
+  - The pad underside is a frozen datum at 79 mm = 76 + **3 mm nominal shim**.
+  - The 1/2 mm printed and 3/6 mm acrylic shims level castors from 67 to 79 mm.
+- **Chassis plate (6 mm acrylic):**
+  - 20 mm grid of **tap-ready Ø2.4** holes: tap M3 where used, everything screws in from the top, and nothing protrudes
+    into the rocker zone;
+  - MDD10A on 4 × M2.5 × 8 standoffs;
+  - 4 printed pillars on flush studs;
+  - separate motor-power / encoder pass-throughs and 5 tie-anchor pairs;
+  - battery on adjustable guide rails with an end stop (node (0, 80) + the rear-left motor-mount bolt).
+- **Deck (3 mm acrylic):** Pi 5 + Active Cooler on M2.5 × 6 standoffs. The stereo bracket and the module plates sit on
+  grid nodes. The deck is clamped between the pillars and the mast posts.
+- **Mast posts and payload plate:** 4 printed Ø12 posts carry the cover and a removable 3 mm acrylic payload plate on 4
+  printed 25 mm spacers. **Payload rating 0.35 kg** (V10 allows 0.42 kg with the conservative castor trail).
 - **Stereo bracket:** one 4.5 mm planar datum plate carries both Camera Module 3 boards at a 120.000 mm baseline. Lens
-  axis at Z = 172 mm, horizontal.
-- **Enclosure:** 3 mm shell, 4 horizontal M3 screws into the pillars, Ø16 camera windows, vents, battery opening and
-  XT60 notch. Cover screwed to the mast posts.
-- **ROS:** URDF with continuous wheel joints on the CAD axle. Motor links carry collision cylinders on the gearbox axis
-  (7 mm above the shaft). Castor collision spheres hang under the revolute rocker. V17 checks the URDF against the CAD.
+  axis at Z = 171 mm, horizontal.
+- **Enclosure:** 4 flat 3 mm acrylic panels on 4 printed corner blocks (one design): Ø16 camera windows, obround vents,
+  battery opening and XT60 notch. The cover is screwed to the mast posts.
+- **ROS:** URDF with continuous wheel joints on the CAD axle. Motor links carry collision cylinders on the gearbox axis.
+  Castor collision spheres hang under the revolute rocker. V17 checks the URDF against the CAD.
 
 ## 4. Engineering issue register
 
@@ -174,30 +181,52 @@ Evidence per modified dimension: `REV_E_REVISION_REPORT.md`; source documents in
 | IR-44 | Info | Evidence | The official W0960 STEP model (3D ContentCentral 1531217) returned an error page; the Penn Elcom product page returned HTTP 403 | Castor plate thickness, kingpin position and trail are not verified | Not invented: kept UNVERIFIED / DERIVED with conservative design values; the user's catalogue values were confirmed against the Farnell-hosted Penn Elcom PDFs | — | Open (measure) |
 | IR-02 | (update) | Mobility | Step climbing unchanged: castors leading need 13.4 N to pass 5 mm vs 7.8 N traction (conservative castor trail) | — | Pre-existing limitation (Rev A–D); not changed by Rev E | V10 | Open (requirement decision) |
 
+## 4d. Rev F engineering review (2026-12-02): laser-cut acrylic + printed add-ons
+
+Trigger: the 3D-print technician's reply. Flat plates are better laser-cut from acrylic with the protruding pieces made
+separately, and the large parts wait for the one large-bed printer. Evidence and numbers: `REV_F_REVISION_REPORT.md`.
+
+| ID | Sev. | Affected | Evidence | Consequence | Correction | Verification | Status |
+|---|---|---|---|---|---|---|---|
+| IR-45 | High | Manufacturing route | Workshop reply 2026-12-02 | Long delay; flat plates are poor FDM parts | 16 acrylic designs (DXF) + 16 printed designs; every printed part on a standard 200 × 190 bed; filament 1.41 kg → ≈ 0.47 kg | V03, V18 | Resolved |
+| IR-46 | High | Chassis fixings | Heat-set inserts do not hold in acrylic; a head under the plate in the rocker zone would become the roll stop (≈ 3.1° instead of 3.7°) | Weak or failed fixings; reduced rocker travel | Tap-ready Ø2.4 grid (tap M3 where used); studs flush; clevis screws end in the plate; engagement limited to the thinnest plate | V13, V19, tap map | Resolved |
+| IR-47 | Medium | Every bolted joint | Cast acrylic sheet varies by about ±10 % | Screws bottom out, protrude or engage too little | Joint table + solver: a standard length proven for ±0.5 mm per acrylic layer; generated `FASTENER_SCHEDULE.md` | V19 (16 + 2 joints, 2 studs, castor table) | Resolved |
+| IR-48 | Medium | Acrylic parts | PMMA is notch-sensitive, brittle on impact and crazes under solvents / threadlocker / sustained stress | Cracks at holes or cut-outs | Rounded cut-outs (r 2), ligament ≥ 2 mm, washers everywhere, no solvents / threadlocker, static stress × Kt 3 ≤ 5 MPa | V14, V18 | Resolved (design); impact accepted (operating rule) |
+| IR-49 | Medium | `plate_imu` (Rev D/E latent) | Zone ±24 mm excluded the intended (−20, ±20) grid nodes; the fallback holes had no grid holes under them | Plate could not be bolted down | Zone ±25.5 → fixing on (−20, ±20) + rest standoffs | V08 interface alignment | Resolved |
+| IR-50 | Medium | Battery end stop (Rev D/E latent) | Node (−20, 80) is 4.5 mm from motor-mount bolt (−16, 82), so it had no grid hole; the end-stop foot and gusset sat on that bolt's head | One fixing only; physical clash | Node (0, 80) + open fork clamped by the motor-mount bolt (M3 × 14); gussets moved | V05 (bolt heads modelled), V07, V08 | Resolved |
+| IR-53 | Medium | Acrylic cut-outs | Two cover fan vents ran into the payload cable slot (since Rev D); the first Rev F draft let rest holes of two small plates merge with tie slots | Thin cantilevered fingers / keyhole holes in a brittle material | Vents trimmed to a 3 mm ligament; tie slots kept ≥ 2 mm from every hole; V18 rejects any non-convex internal cut-out | V18, V12 (vent 649 mm², 72 %) | Resolved |
+| IR-51 | Low | Material data | Sheet stock, kerf and tapped pull-out are assumptions; the cast-acrylic properties are typical values | Different stock → design re-run | Asked in the laser e-mail; the design is parametric (`LASER`); measurement items 2, 4, 8 | — | Open (confirm with the workshop) |
+| IR-52 | Low | DXF files | Laser software varies | Import errors | DXF R12, mm, closed polylines with exact arc bulges, red / blue layers; round trip in V18; independent ezdxf 1.4.5 audit of all 21 files: 0 errors | V18 | Resolved |
+
 ## 5. Manufacturing release status (from `output/MANUFACTURING_MANIFEST.md`)
 
-Rev E readiness classes (per part, computed by the pipeline):
+Rev F readiness classes (per part, computed by the pipeline):
 
-**READY FOR PRINT** (all in `print_submission/AMR_RevE_whole_vehicle/`, 38 STL + one PDF job sheet):
-- chassis_plate, rocker_beam, rocker_clevis, deck_plate, mast_post_1–4, enclosure_shell, top_cover, payload_plate;
-- uwb_adapter_plate, stereo_camera_bracket, xt60_bracket, battery_guide_rear/front, battery_end_stop;
-- plate_llc / plate_buck / plate_ssd / plate_esp32 / plate_imu, cable_clip (×6);
-- **motor_mount_L/R**;
-- castor shims S1–S4 (2 of each; one 3 mm shim per castor is the nominal build).
+**READY FOR CUTTING** (`print_submission/AMR_RevF_laser_cut/`: 3 sheet-layout DXF + PDF; the same 18 pieces also as
+single-part DXF):
+- 6 mm acrylic: chassis_plate, castor_shim_6mm (× 2);
+- 3 mm acrylic: top_cover, deck_plate, payload_plate, panel_front / rear / left / right, plate_ssd, uwb_adapter_plate,
+  plate_esp32, plate_buck, plate_imu, plate_llc, castor_shim_3mm (× 2).
 
-**Owner decision (2026-12-02): no fit-test coupons.** The whole vehicle is printed directly. The motor mounts' release
-gate (coupon C1) is recorded as **waived** in `params.py` (`D["waived_gates"]`), in the manifest and in the drawing
-title blocks. Every critical motor input comes from the manufacturer drawing, but no physical fit has been made: the
-first check is on the printed mount at assembly (`ASSEMBLY_GUIDE.md` §0). A misfit would mean reprinting the two mounts
-(≈ 70 g each). The heat-set insert and clearance-hole sizes (otherwise checked with C6) are untested on the workshop
-printer.
+**READY FOR PRINT** (`print_submission/AMR_RevF_3D_print/`: 35 STL + PDF):
+- rocker_beam, stereo_camera_bracket, **motor_mount_L/R**, battery_guide_rear / front, rocker_clevis, xt60_bracket,
+  battery_end_stop;
+- mast_post, payload_spacer, pillar and corner_block (× 4 each);
+- cable_clip (× 6);
+- castor shims 1 mm and 2 mm (× 2 each).
 
-**READY FOR FIT TEST:** coupons C1–C6 (generated in `output/cad/stl/`, not submitted).
+**Owner decision (2026-12-02): no fit-test coupons.** The motor mounts' release gate (C1) is recorded as **waived** in
+`params.py`, in the manifest and in the drawing title blocks. The first physical check of the motor interface is on the
+printed mount at assembly (`ASSEMBLY_GUIDE.md` §0).
 
+The acrylic thicknesses (3 / 6 mm) are a design assumption to be confirmed by the laser workshop. Every joint is proven
+for ±0.5 mm, and a different stock means a parametric re-run.
+
+**READY FOR FIT TEST:** coupons C1–C3, C5, C6 (generated in `output/cad/stl/`, not submitted).
 **BLOCKED – MEASUREMENT REQUIRED:** none. **BLOCKED – DESIGN REVISION REQUIRED:** none.
 
-Nothing has been printed or physically fitted yet; fit and strength are verified by computation only (V01–V17, beam
-theory, not FEA).
+Nothing has been cut, printed or physically fitted yet. Fit and strength are verified by computation only (V01–V19, beam
+and plate theory, not FEA).
 
 ## 6. Deliverables
 
@@ -205,34 +234,37 @@ theory, not FEA).
 |---|---|
 | `src/params.py` | Central hardware database (value + status + source) and all design parameters |
 | `src/*.py` | Part generators, hardware models, validation, export, rendering |
-| `print_submission/` | **What to e-mail to the workshop**: per batch one renamed binary STL per physical piece + a PDF job sheet (picture, X/Y/Z, material, infill, way up); `README.md` with release status and e-mail text |
+| `print_submission/` | **What to send to the two workshops**: `AMR_RevF_3D_print/` (one binary STL per physical piece + PDF job sheet) and `AMR_RevF_laser_cut/` (sheet-layout DXF + PDF + single-piece DXF); `README.md` with release status and both e-mail texts |
 | `output/cad/fcstd/AMR_chassis_assembly.FCStd` | Native FreeCAD assembly (groups: printed parts, hardware, envelopes) + parameter spreadsheet |
 | `output/cad/fcstd/parts/*.FCStd`, `output/cad/step/*.step` | Native and STEP model of every part; `AMR_chassis_assembly.step` |
 | `output/cad/stl/` | Binary STL of every design in print orientation (source of the workshop files) |
 | `output/MANUFACTURING_MANIFEST.md/.csv` | Internal release record: X/Y/Z, material, infill, walls, orientation, supports, readiness class |
-| `output/cad/dxf/` | 2D profiles (chassis, deck, cover, rocker) for a laser-cut fallback |
+| `output/cad/dxf/` | Laser-cutting profile (DXF R12) of every acrylic design, written from the B-rep face (V18) |
 | `output/drawings/*.svg` | A3 multi-view drawing per part with title block |
 | `output/renders/*.png` | Renders of the real tessellated geometry |
 | `output/validation/` | `VALIDATION_REPORT.md`, JSON evidence, `stl_sha256.txt` (reproducibility) |
 | `docs/ASSUMPTION_REGISTER.md` | Auto-generated provenance of every dimension and the parts it blocks |
 | `docs/MEASUREMENT_CHECKLIST.md`, `docs/BOM_AND_FASTENERS.md`, `docs/ASSEMBLY_GUIDE.md` | Verification, procurement and assembly |
+| `docs/FASTENER_SCHEDULE.md` | Generated: every screw length (V19), standoff joints, studs, castor bolt table, insert count, M3 tap map, purchase list |
 | `docs/DIMENSIONAL_VERIFICATION_REGISTER.md` | Requirement + hardware-dimension verification tables, readiness per part (generated) |
 | `docs/COLLISION_CLEARANCE_REPORT.md`, `docs/MASS_AND_STABILITY.md` | Collision/clearance and mass/stability results (generated) |
 | `docs/SENSOR_TF_TABLE.md`, `output/ros/amr_chassis.urdf` | REP-103 frame table and URDF (generated, nominal CAD) |
 | `docs/FUTURE_EXPANSION_GUIDE.md`, `docs/EXPANSION_INTERFACES.md` | Expansion interfaces (guide + generated data) |
 | `docs/CABLE_ROUTING.md`, `docs/KEY_PARAMETERS.md`, `docs/REVISION_HISTORY.md` | Cable routing, named parameters, revision history |
-| `output/drawings/system/` | Interface drawings per level, ground-clearance side view, cable-routing view |
+| `output/drawings/system/` | Interface drawings per level, ground-clearance side view, cable-routing view, chassis M3 tap map |
 | `output/renders/13_exploded_assembly.png` | Exploded assembly view |
-| `docs/REV_E_REVISION_REPORT.md`, `datasheets/` | Rev E evidence table per modified dimension + copies of the manufacturer drawings |
-| `revisions/` | Rev A–D preserved (source + reports; Rev D also its docs); Rev C and Rev D print files as DO-NOT-PRINT archives |
+| `docs/REV_E_REVISION_REPORT.md`, `docs/REV_F_REVISION_REPORT.md`, `datasheets/` | Rev E / Rev F evidence and change reports + copies of the manufacturer drawings |
+| `revisions/` | Rev A–E preserved (source + reports; Rev D and E also their docs); Rev C, D and E print files as DO-NOT-PRINT archives |
 
 ## 7. Limitations of this review
 
 - Renders are flat-shaded matplotlib projections of the real mesh, not photorealistic. The STEP/FCStd files are the authoritative geometry.
-- Strength was assessed by beam-theory hand calculation (V14; robot weight ≈ 29 N, dynamic factor 3, in-layer and
-  across-layer allowables for printed PETG). **No FEA was run** and no physical load test has been done yet.
+- Strength was assessed by beam- and plate-theory hand calculation (V14; robot weight ≈ 28 N, dynamic factor 3, in-layer
+  and across-layer allowables for printed PETG, typical cast-acrylic values with a 5 MPa long-term limit). **No FEA was
+  run** and no physical load test has been done yet. The tapped-acrylic pull-out value is an estimate without test data.
 - Thermal behaviour (Pi 5, MDD10A, buck converter in the enclosure) is not simulated; the vent areas and air gaps are checked
   geometrically only.
 - Printed-part masses use a shell + infill estimate (±20 %).
 - Datasheet pages from Penn Elcom (product page: HTTP 403), Cytron, Littelfuse and Multicomp could not be downloaded automatically, and the W0960 STEP model returned an error page. The DFRobot dimension drawing and the two Farnell-hosted Penn Elcom PDFs **were** obtained and read (Rev E). Values without a document are the owner's specification or are flagged UNVERIFIED.
-- Rev E fit is verified against manufacturer drawings only; **no part has been printed or fitted**. The first physical check of the motor interface is the printed mount itself (coupons waived by the owner).
+- Rev E / Rev F fit is verified against manufacturer drawings and CAD only; **no part has been cut, printed or fitted**. The first physical check of the motor interface is the printed mount itself (coupons waived by the owner).
+- Rev F: the laser workshop's acrylic stock, kerf and sheet tolerance are assumptions (`REV_F_REVISION_REPORT.md` §3); the DXF files were checked by the pipeline and by an independent library, not yet on the workshop's laser software.

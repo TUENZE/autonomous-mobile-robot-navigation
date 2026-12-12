@@ -9,11 +9,11 @@ All values are computed on the generated B-rep solids by `src/validate.py` (exac
 - **Rocker:** the beam and both castors are rotated through the full articulation range and past the stop (V13).
 - **Tolerance allowance:** the required clearances below include allowance for print tolerance (+-0.3 mm), assembly error and bearing play; the castor-castor requirement is 5 mm.
 
-## V05 static interference: 109 bounding-box-overlapping pairs evaluated with exact B-rep boolean; 0 clashes
+## V05 static interference: 129 bounding-box-overlapping pairs evaluated with exact B-rep boolean; 0 clashes
 
 - no clashes
 
-## V06 minimum clearances: 31 clearance pairs meet their requirement
+## V06 minimum clearances: 46 clearance pairs meet their requirement
 
 | Pair | Minimum distance | Requirement | Result |
 |---|---|---|---|
@@ -21,8 +21,8 @@ All values are computed on the generated B-rep solids by `src/validate.py` (exac
 | wheel_rot_R <-> motor_mount_R | 12.50 mm | >= 3.0 mm | OK |
 | wheel_rot_L <-> chassis_plate | 35.23 mm | >= 3.0 mm | OK |
 | wheel_rot_R <-> chassis_plate | 35.23 mm | >= 3.0 mm | OK |
-| wheel_rot_L <-> enclosure_shell | 40.31 mm | >= 3.0 mm | OK |
-| wheel_rot_R <-> enclosure_shell | 40.88 mm | >= 3.0 mm | OK |
+| wheel_rot_L <-> panel_left | 40.31 mm | >= 3.0 mm | OK |
+| wheel_rot_R <-> panel_right | 40.88 mm | >= 3.0 mm | OK |
 | castor_swivel_L <-> castor_swivel_R | 10.00 mm | >= 5.0 mm | OK |
 | castor_swivel_L <-> motor_mount_L | 41.12 mm | >= 3.0 mm | OK |
 | castor_swivel_L <-> wheel_rot_L | 41.97 mm | >= 5.0 mm | OK |
@@ -31,11 +31,20 @@ All values are computed on the generated B-rep solids by `src/validate.py` (exac
 | castor_swivel_R <-> xt60_bracket | 28.01 mm | >= 3.0 mm | OK |
 | castor_swivel_R <-> motor_mount_R | 41.12 mm | >= 3.0 mm | OK |
 | castor_swivel_L <-> chassis_plate | 22.01 mm | >= 0.0 mm | OK |
-| stereo_camera_bracket <-> enclosure_shell | 2.00 mm | >= 1.5 mm | OK |
-| deck_plate <-> enclosure_shell | 1.00 mm | >= 0.3 mm | OK |
-| top_cover <-> enclosure_shell | 0.00 mm | >= 0.0 mm | OK |
-| top_cover <-> stereo_camera_bracket | 3.04 mm | >= 2.0 mm | OK |
-| pi5 <-> top_cover | 20.40 mm | >= 10.0 mm | OK |
+| stereo_camera_bracket <-> panel_front | 2.00 mm | >= 1.5 mm | OK |
+| stereo_camera_bracket <-> corner_block_1 | 4.00 mm | >= 1.5 mm | OK |
+| stereo_camera_bracket <-> corner_block_2 | 4.00 mm | >= 1.5 mm | OK |
+| deck_plate <-> panel_left | 1.00 mm | >= 0.3 mm | OK |
+| deck_plate <-> panel_right | 1.00 mm | >= 0.3 mm | OK |
+| deck_plate <-> panel_front | 2.00 mm | >= 0.3 mm | OK |
+| deck_plate <-> panel_rear | 2.00 mm | >= 0.3 mm | OK |
+| deck_plate <-> corner_block_1 | 0.59 mm | >= 0.4 mm | OK |
+| deck_plate <-> corner_block_4 | 0.59 mm | >= 0.4 mm | OK |
+| top_cover <-> panel_front | 0.00 mm | >= 0.0 mm | OK |
+| top_cover <-> stereo_camera_bracket | 8.04 mm | >= 2.0 mm | OK |
+| battery_end_stop <-> corner_block_3 | 2.50 mm | >= 1.0 mm | OK |
+| battery_guide_rear <-> corner_block_4 | 37.00 mm | >= 1.0 mm | OK |
+| pi5 <-> top_cover | 21.40 mm | >= 10.0 mm | OK |
 | adapter_rot_L <-> motor_mount_L | 3.50 mm | >= 0.5 mm | OK |
 | adapter_rot_R <-> motor_mount_R | 3.50 mm | >= 0.5 mm | OK |
 | motor_L <-> motor_mount_L | 0.01 mm | >= 0.0 mm | OK |
@@ -48,6 +57,12 @@ All values are computed on the generated B-rep solids by `src/validate.py` (exac
 | rocker_clevis <-> castor_swivel_L | 4.51 mm | >= 1.5 mm | OK |
 | pivot_bolt <-> castor_swivel_L | 8.52 mm | >= 1.0 mm | OK |
 | rocker_beam <-> motor_mount_L | 63.50 mm | >= 3.0 mm | OK |
+| rocker_beam <-> mdd10a_screws_below | 3.75 mm | >= 1.0 mm | OK |
+| rocker_beam <-> clevis_screws_below | 10.51 mm | >= 1.0 mm | OK |
+| castor_swivel_L <-> corner_screws_below | 19.86 mm | >= 1.0 mm | OK |
+| castor_swivel_L <-> mdd10a_screws_below | 19.76 mm | >= 1.0 mm | OK |
+| nuts_under_deck <-> mdd10a_terminal_service | 0.35 mm | >= 0.0 mm | OK |
+| nuts_under_deck <-> battery | 4.40 mm | >= 2.0 mm | OK |
 
 ## V13 rocker articulation: free to +-3.7 deg, hard stop on the chassis underside beyond
 
@@ -66,9 +81,9 @@ All values are computed on the generated B-rep solids by `src/validate.py` (exac
 - rocker_beam                lowest point 77.5 mm above the floor
 - rocker_clevis              lowest point 77.5 mm above the floor
 - pivot_bolt                 lowest point 78.2 mm above the floor
-- chassis_plate              lowest point 95.0 mm above the floor
-- battery_end_stop           lowest point 101.0 mm above the floor
-- battery_guide_front        lowest point 101.0 mm above the floor
+- clevis_screws_below        lowest point 86.5 mm above the floor
+- mdd10a_screws_below        lowest point 92.8 mm above the floor
+- corner_screws_below        lowest point 92.8 mm above the floor
 - Motor clocking study (gearbox dia 37, eccentricity 7.0, axle Z 32.5): shaft DOWN (chosen) -> gearbox bottom 21.0 mm; shaft horizontal -> 14.0 mm; shaft UP -> 7.0 mm
 - Complete motor-mount geometry: lowest point 21.00 mm (Rev D 15.5 mm: semicircular collar 24 mm radius); gearbox body 21.00 mm -> the printed bracket no longer reduces the clearance below the motor itself
 - Worst-case estimate at the motors: 21.00 - 0.1 (eccentricity) - 0.2 (M3 hole float) - 0.1 (gearbox dia, assumed) - 1.0 (tyre deflection, estimated) = 19.6 mm (not physically verified)

@@ -7,7 +7,7 @@ Master copy: `src/params.py` (edit there, then run `./run_pipeline.sh`). The Fre
 | `chassis_length_mm` | 222.0 | `x_front` | chassis outline length (x_front - x_rear) |
 | `chassis_width_mm` | 180.0 | `y_half` | half width (full width = 2x) |
 | `chassis_thickness_mm` | 6.0 | `base_t` | main chassis plate |
-| `deck_thickness_mm` | 4.0 | `deck_t` | electronics deck |
+| `deck_thickness_mm` | 3.0 | `deck_t` | electronics deck |
 | `wheel_radius_mm` | 32.5 | `z_axle` | driven-wheel rolling radius = axle height |
 | `castor_mount_height_mm` | 76.0 | `castor.height` | floor -> castor plate top (MFR catalogue drawing; measure to pick shims) |
 | `castor_datum_height_mm` | 76.0 | `castor_datum_h` | frozen design datum for the rocker pads (catalogue height) |
@@ -24,11 +24,14 @@ Master copy: `src/params.py` (edit there, then run `./run_pipeline.sh`). The Fre
 | `motor_mount_pcd_mm` | 31.0 | `motor.hole_pcd` | 6 x M3 face-hole pitch circle |
 | `motor_wall_mm` | 5.5 | `mm_wall_t` | motor mounting wall |
 | `stereo_baseline_mm` | 120.0 | `cam_baseline` | camera optical-centre distance |
-| `camera_height_mm` | 172.0 | `cam_z` | lens centre above the floor |
+| `camera_height_mm` | 171.0 | `cam_z` | lens centre above the floor |
 | `grid_pitch_mm` | 20.0 | `grid_pitch` | universal M3 mounting grid |
-| `chassis_grid_hole_mm` | 4.0 | `chassis_grid_hole_d` | insert-ready grid hole |
-| `deck_grid_hole_mm` | 3.4 | `deck_grid_hole_d` | deck / payload grid clearance hole |
+| `chassis_grid_hole_mm` | 2.4 | `chassis_grid_hole_d` | tap-ready grid hole in the 6 mm acrylic chassis (M3 tap), drawn size |
+| `deck_grid_hole_mm` | 3.3 | `deck_grid_hole_d` | deck / payload grid clearance hole (acrylic), drawn size |
 | `m3_clearance_mm` | 3.4 | `clr_M3` | printed M3 clearance hole |
+| `acrylic_thin_mm` | 3.0 | `t_thin` | acrylic sheet: deck, cover, payload plate, panels, small plates, 3 mm shims |
+| `acrylic_thick_mm` | 6.0 | `t_thick` | acrylic sheet: chassis plate, 6 mm shims |
+| `acrylic_thickness_tol_mm` | 0.5 | `t_tol` | +- sheet thickness covered by the fastener stack-up check (V19) |
 | `mating_clearance_mm` | 0.3 | `mate_clr` | per side, removable mating parts |
 | `payload_gap_mm` | 25.0 | `payload_gap` | cover top -> payload plate |
 | `payload_max_mass_kg` | 0.35 | `payload_max_mass` | verified payload on the top plate |

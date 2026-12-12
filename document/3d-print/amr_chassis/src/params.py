@@ -19,6 +19,9 @@ provenance of each number is explicit.  Status codes:
 
 Edit values here only; every CAD part, check and export is regenerated from
 this file by ``run_pipeline.sh``.
+
+Rev F (2026-12-02): flat plates are laser-cut from acrylic sheet (LASER below); every protruding feature is a separate
+printed add-on or a standard part (standoff, spacer). Section LASER and the joint table at the end are new.
 """
 import math
 
@@ -263,10 +266,39 @@ FDM = {
     "nut_M3_af": 5.5 + 0.4, "nut_M3_t": 2.4,
     "nut_M5_af": 8.0 + 0.4, "nut_M5_t": 4.0 + 0.3, "nut_M5_recess": 1.5,
     "rib_t": 3.0,
-    "bed": (225.0, 185.0, 200.0),   # reference: Ultimaker S3 230x190x200 minus 5 mm margin
+    # Rev F: reference bed = a standard full-size printer (Ultimaker S3 230x190, Prusa MK4 250x210, Bambu P1S 256x256)
+    # minus margin. Rev F keeps every printed part inside it, so no large-format machine is needed (workshop reply
+    # 2026-12-02: the large-bed printer is the bottleneck).
+    "bed": (200.0, 190.0, 180.0),
     "max_overhang_deg": 45.0,
     "bridge_max": 25.0,
     "density": {"PLA": 1.24, "PETG": 1.27},
+}
+
+# ---------------------------------------------------------------------------
+# 2b. LASER-CUTTING PARAMETERS (Rev F: flat plates are laser-cut from acrylic sheet, protruding features are separate
+#     printed add-ons or standard hardware - workshop recommendation, 2026-12-02)
+# ---------------------------------------------------------------------------
+LASER = {
+    "material": "cast acrylic (PMMA)",           # Alex Ottway (workshop): "laser cut from acrylic sheet"
+    "t_thin": 3.0, "t_thick": 6.0,               # PROVISIONAL: two of the most common laser stock thicknesses; the
+                                                 # workshop's stock is to be confirmed (only these two are used)
+    "t_tol": 0.5,                                # +- sheet-thickness deviation every bolted joint is checked for (V19)
+    "density": 1.19,                             # g/cm3, typical cast PMMA datasheet value (PROVISIONAL)
+    "E": 3200.0,                                 # MPa, typical cast PMMA (PROVISIONAL)
+    "sigma_t": 70.0,                             # MPa, typical tensile strength of cast PMMA (PROVISIONAL)
+    "sigma_static": 5.0,                         # MPa, conservative long-term design stress (crazing), assumption
+    "tap_pullout": 250.0,                        # N, allowable pull-out of an M3 thread tapped in >= 5.5 mm acrylic
+                                                 # (estimate: ~1.1 kN ultimate / 4.5; no test data - PROVISIONAL)
+    # drawn hole sizes (the beam kerf of ~0.1-0.2 mm makes the cut hole slightly larger; no kerf compensation)
+    "clr_M3": 3.3, "tap_M3": 2.4, "clr_M25": 2.8, "clr_M5": 5.4,
+    "min_web": 2.0,                              # mm, minimum ligament between two cut contours / contour and edge
+    "min_feature": 1.8,                          # mm, smallest slot width / hole diameter
+    "cutout_r": 2.0,                             # internal corner radius of rectangular cut-outs and notches
+    "stock": "clear, from Tilgear",               # the sheets being bought (job sheet text; size = "sheet")
+    "sheet": (600.0, 400.0),                     # nested-layout sheet = the stock bought (Tilgear 600 x 400 mm, 2026-12-03;
+                                                 # the workshop asked the student to supply the acrylic)
+    "sheet_margin": 5.0, "part_gap": 4.0,        # layout margins
 }
 
 # ---------------------------------------------------------------------------
@@ -294,26 +326,29 @@ D["clevis_lug_x"] = (15.5, 22.0)                        # |x - castor_x| range o
 D["clevis_bolts"] = [(-29.0, -8.0), (-29.0, 8.0)]       # rel. to (castor_x, 0); M3 into inserts in chassis bosses (rear end,
                                                         # outside the MDD10A terminal service zone)
 D["pivot_bolt"] = "M5 x 55 socket head + M5 nyloc + 2 washers"
-D["base_t"] = 6.0                                       # Rev D: 6 mm (stiffness; heat-set insert fits in any grid hole)
-D["z_base_top"] = D["z_base_bot"] + D["base_t"]         # 101 (Rev E)
+D["base_t"] = LASER["t_thick"]                          # Rev F: 6 mm laser-cut acrylic (Rev D/E: 6 mm printed PETG)
+D["z_base_top"] = D["z_base_bot"] + D["base_t"]         # 101
 D["x_rear"], D["x_front"] = -41.0, 181.0                # chassis outline (222 long)
 D["y_half"] = 90.0                                      # 180 wide
-D["corner_r"] = 10.0
-D["wall_t"] = 3.0                                       # enclosure wall
+D["corner_r"] = 1.0                                     # Rev F: square enclosure of 4 flat panels (Rev E: 10 mm round)
+D["wall_t"] = LASER["t_thin"]                           # enclosure panels, 3 mm acrylic
 D["shell_h"] = 90.0                                     # above chassis plate (user: 100 initial, optimised)
-D["z_shell_top"] = D["z_base_top"] + D["shell_h"]       # 191 (Rev E)
-D["cover_t"] = 3.0
-D["cover_skirt_h"] = 4.0
+D["z_shell_top"] = D["z_base_top"] + D["shell_h"]       # 191
+D["cover_t"] = LASER["t_thin"]                          # 3 mm acrylic cover
+D["cover_skirt_h"] = 0.0                                # Rev F: flat laser-cut cover, located by the 4 post screws
 D["lower_tier_h"] = 42.0                                # base top -> deck underside
-D["z_deck_bot"] = D["z_base_top"] + D["lower_tier_h"]   # 143 (Rev E)
-D["deck_t"] = 4.0
-D["z_deck_top"] = D["z_deck_bot"] + D["deck_t"]         # 147 (Rev E)
+D["z_deck_bot"] = D["z_base_top"] + D["lower_tier_h"]   # 143
+D["deck_t"] = LASER["t_thin"]                           # Rev F: 3 mm acrylic (Rev E: 4 mm PETG + ribs)
+D["z_deck_top"] = D["z_deck_bot"] + D["deck_t"]         # 146 (Rev F)
 D["deck_x"] = (-36.0, 176.0)
 D["deck_y"] = 86.0
 D["grid_pitch"] = 20.0                                  # universal M3 mounting grid, aligned to the robot origin
-D["chassis_grid_hole_d"] = FDM["insert_M3_d"]           # 4.0: insert-ready (heat-set insert OR loose M3 + nut)
-D["deck_grid_hole_d"] = FDM["clr_M3"]                   # 3.4: through-hole, nut underneath (deck is removable)
+# Rev F: the acrylic chassis grid is TAP-READY (drawn 2.4 -> M3 tap): every fixing on the chassis screws in from the top,
+# nothing protrudes below the plate (rocker roll stop, see V13/V19). Heat-set inserts do not work in acrylic.
+D["chassis_grid_hole_d"] = LASER["tap_M3"]
+D["deck_grid_hole_d"] = LASER["clr_M3"]                 # 3.3 drawn: through-hole, nut underneath (deck is removable)
 D["grid_edge_min"] = 9.0                                # min. hole-centre distance to an edge / shell skin
+D["laser_plate_r"] = 1.0                                # outer corner radius of the rectangular acrylic parts
 
 # drive
 D["motor_face_y"] = 2.0 + hw("motor.env_len")           # 92: 4 mm gap between the two 90 mm envelopes
@@ -342,15 +377,33 @@ D["mm_bolts"] = [(-16.0, 64.0), (16.0, 64.0), (-16.0, 82.0), (16.0, 82.0)]   # (
 # castors
 D["castor_x"] = 125.0
 D["castor_y"] = 65.0                                     # Rev D: 130 mm apart -> 10 mm between two 60 mm swivel sweeps
-D["castor_shim_set"] = [1.0, 2.0, 3.0, 5.0]             # combinable levelling shims (0-11 mm in 1 mm steps), 2 of each
+# Rev F: 1 and 2 mm shims printed (too thin for common acrylic stock), 3 and 6 mm shims laser-cut from the two sheets.
+# One of each per castor combines to 0-12 mm in 1 mm steps (2 of each are made).
+D["castor_shim_set"] = [1.0, 2.0, 3.0, 6.0]
+D["castor_shim_laser"] = [3.0, 6.0]
+D["castor_shim_slots"] = (39.0, 43.0)                   # Rev F: shim slots accept square patterns 39-43 mm (MFR 41) so the
+                                                        # web to the shim edge stays ~3 mm (acrylic); rocker keeps 36-46
 
 
-# pillars (base -> deck), integrated into the chassis plate
-D["pillars"] = [(48.0, 80.7), (150.0, 80.7), (30.0, -80.7), (150.0, -80.7)]   # 0.3 mm off the shell skin
+# pillars (base -> deck). Rev F: separate printed add-ons (the acrylic chassis is a flat plate). Each pillar spins onto an
+# M3 x 12 stud screwed flush into a tapped chassis hole (nothing below the plate) and is tightened with a 10 mm spanner
+# on its two flats.
+D["pillars"] = [(48.0, 80.7), (150.0, 80.7), (30.0, -80.7), (150.0, -80.7)]   # 0.3 mm off the enclosure panel
 D["pillar_d"] = 12.0
-D["pillar_root_d"] = 13.0
-D["shell_screw_pillars"] = list(D["pillars"])
+D["pillar_flats"] = 10.0                                # across the two spanner flats
+D["pillar_hole_depth"] = 8.0                            # insert holes at both ends (studs never bottom)
+D["shell_screw_pillars"] = []                           # Rev F: the panels are fixed to the corner blocks, not the pillars
 D["shell_screw_z"] = D["z_base_top"] + 19.0
+# Rev F enclosure: 4 flat 3 mm acrylic panels (front/rear full width, sides between them) joined by 4 printed corner
+# blocks (one design, 4 off). Block insert heights alternate between the two panel faces so the inserts never meet.
+D["corner_block"] = 10.0                                # square section
+D["corner_ins_a"] = (14.0, -14.0)                       # face 'a' insert heights: z_base_top + 14, z_shell_top - 14
+D["corner_ins_b"] = (44.0, -24.0)                       # face 'b': z_base_top + 44 (above the battery opening), top - 24
+D["corner_ins_depth"] = 7.0                             # horizontal insert holes (block 10 mm: 3 mm left behind)
+D["corner_bottom_depth"] = 8.0                          # vertical insert hole for the chassis screw (from below)
+D["deck_notch_clear"] = 1.0                             # deck corner notches around the corner blocks (>= 0.29 x the 2 mm
+                                                        # fillet radius so the fillet clears the block corner)
+D["xt60_notch_clr"] = 1.0                               # right-panel notch around the XT60 bracket panel (same rule)
 
 # battery zone (Rev D: two adjustable guide rails + adjustable end stop on the grid, no fixed bay)
 D["batt_xc"] = -10.0                                    # battery centre X (long axis along Y, slides out to -Y)
@@ -383,7 +436,7 @@ D["mdd_x0"] = 61.0                                      # PCB rear edge
 D["mdd_standoff_h"] = 8.0                               # 8 mm: >= 4 mm air gap over flush insert bosses
 
 # level-1 universal plates (centre x, centre y, size x, size y)
-D["plate_llc"] = (35.0, 50.0, 30.0, 40.0)
+D["plate_llc"] = (39.0, 50.0, 30.0, 40.0)                # Rev F: +4 mm in X (deck-plate nyloc above the old corner)
 D["plate_buck"] = (115.0, 58.0, 50.0, 36.0)
 D["plate_inset"] = {"plate_buck": 8.0}
 D["plate_feet_h"] = 6.0
@@ -395,7 +448,8 @@ D["pi_x_front"] = 114.0                                 # Pi PCB front (USB-C/HD
 D["pi_y0"] = -40.0                                      # Pi PCB right edge (microSD side) Y
 D["pi_standoff_h"] = 6.0
 D["ssd_zone"] = (-6.0, 43.0, -48.0, 72.0)               # Rev D: on grid nodes x {0,20}, y {-40,60}; clear of the mast post
-D["imu_zone"] = (-32.0, -8.0, -24.0, 24.0)              # Rev D: grid nodes (-20,+-20); IMU centre (-20, -4)
+D["imu_zone"] = (-32.0, -8.0, -25.5, 25.5)              # grid nodes (-20,+-20); IMU centre (-20, -4). Rev F: +-25.5 (was
+                                                        # +-24, which excluded the +-20 nodes: Rev D/E plate holes missed the grid)
 D["esp32_zone"] = (80.0, 142.0, -85.0, -50.0)           # Rev D: grid nodes x {100,120}, y {-80,-60}
 D["mdd_access_slot"] = (138.0, 150.0, -28.0, 28.0)      # deck slot over MDD screw terminals
 D["deck_slots"] = [(120.0, 136.0, -48.0, -34.0), (120.0, 136.0, 34.0, 48.0), (45.0, 55.0, -10.0, 10.0)]
@@ -419,11 +473,13 @@ D["shell_cam_chamfer"] = 0.0
 # M3 x 16 stud), carry the cover and a removable payload plate. All payload loads bypass the cover and the deck.
 D["post_d"] = 12.0
 D["post_hex_socket"] = (6.0, 8.0)                       # hex-key socket in the post head: AF, depth (insert below it)
+D["post_foot_depth"] = 10.0                             # Rev F: foot insert hole (stud B never bottoms)
+D["post_head_depth"] = 8.0                              # Rev F: head insert hole below the socket (cover screws, V19)
 D["stud"] = "M3 x 16 set screw (DIN 913)"
 D["payload_gap"] = 25.0                                 # cover top -> payload plate underside (cable + air gap)
-D["payload_plate"] = (20.0, 160.0, -87.0, 87.0)         # outline x0, x1, y0, y1 (legs on the posts at y = +-80.7)
-D["payload_t"] = 4.0
-D["payload_rib"] = (3.0, 6.0)                           # perimeter rib width, depth
+D["payload_plate"] = (20.0, 160.0, -87.0, 87.0)         # outline x0, x1, y0, y1 (spacers on the posts at y = +-80.7)
+D["payload_t"] = LASER["t_thin"]                        # Rev F: 3 mm acrylic on 4 printed 25 mm spacers
+D["payload_rib"] = (0.0, 0.0)                           # Rev F: no rim (flat laser-cut plate)
 D["payload_cable_slots"] = [(95.0, 30.0), (95.0, -30.0)]   # 30 x 10 pass-throughs (payload plate + cover)
 D["payload_max_mass"] = 0.35                            # kg, allowable (V10: all static tip angles >= 15 deg, CG 60 mm up,
                                                         # conservative castor trail). Rev E: 0.40 -> 0.35 (chassis +3 mm)
@@ -436,18 +492,20 @@ D["shell_apertures"] = []
 # cable clip (bolts across two grid nodes)
 D["clip"] = (28.0, 10.0, 12.0, 8.0)                     # length, width, inner opening w, h
 
-# vents
+# vents (Rev F: closed obround slots in the acrylic side panels, >= 3 mm above the bottom edge)
 D["vent_w"] = 4.0
+D["vents"] = [((60.0, 128.0, 8.0), (140.0, 166.0)),     # (x first, last, pitch), (z0, z1): Pi / ESP32 level
+              ((96.0, 152.0, 8.0), (104.0, 120.0))]     # driver / buck / fuse level
 
 
 # Future-expansion reference envelopes (Rev D): verified free of every body, envelope and service zone (V15);
 # NOT physical obstructions.  name: (x0, x1, y0, y1, z0, z1, interface, note)
 D["expansion_zones"] = {
-    "CH-X1": (28.0, 54.0, -50.0, 26.0, None, None, "chassis grid (insert-ready)", "rear-centre, between battery and MDD10A"),
-    "CH-X2": (142.0, 176.0, 40.0, 73.0, None, None, "chassis grid (insert-ready)", "front-left"),
-    "CH-X3": (158.0, 176.0, -73.0, -40.0, None, None, "chassis grid (insert-ready)", "front-right"),
-    "DK-X1": (-30.0, 22.0, -80.0, -52.0, None, None, "deck grid", "deck rear-right"),
-    "DK-X2": (-30.0, -10.0, 28.0, 80.0, None, None, "deck grid", "deck rear-left"),
+    "CH-X1": (28.0, 54.0, -50.0, 26.0, None, None, "chassis grid (tap-ready)", "rear-centre, between battery and MDD10A"),
+    "CH-X2": (142.0, 176.0, 45.0, 73.0, None, None, "chassis grid (tap-ready)", "front-left"),        # Rev F: clear of the
+    "CH-X3": (158.0, 176.0, -73.0, -45.0, None, None, "chassis grid (tap-ready)", "front-right"),     # deck nylocs
+    "DK-X1": (-26.0, 22.0, -80.0, -52.0, None, None, "deck grid", "deck rear-right"),      # Rev F: clear of the corner block
+    "DK-X2": (-26.0, -10.0, 28.0, 80.0, None, None, "deck grid", "deck rear-left"),
     "DK-X3": (122.0, 150.0, 28.0, 72.0, None, None, "deck grid", "deck front-left"),
     "PL-X1": (22.0, 158.0, -84.0, 10.0, None, None, "payload grid", "payload plate, right/centre (LiDAR, RGB-D, antennas)"),
     "PL-X2": (92.0, 158.0, 14.0, 74.0, None, None, "payload grid", "payload plate, front-left (beside the UWB adapter)"),
@@ -477,15 +535,174 @@ PARAM_DOC = [
     ("stereo_baseline_mm", "D", "cam_baseline", "camera optical-centre distance"),
     ("camera_height_mm", "D", "cam_z", "lens centre above the floor"),
     ("grid_pitch_mm", "D", "grid_pitch", "universal M3 mounting grid"),
-    ("chassis_grid_hole_mm", "D", "chassis_grid_hole_d", "insert-ready grid hole"),
-    ("deck_grid_hole_mm", "D", "deck_grid_hole_d", "deck / payload grid clearance hole"),
+    ("chassis_grid_hole_mm", "D", "chassis_grid_hole_d", "tap-ready grid hole in the 6 mm acrylic chassis (M3 tap), drawn size"),
+    ("deck_grid_hole_mm", "D", "deck_grid_hole_d", "deck / payload grid clearance hole (acrylic), drawn size"),
     ("m3_clearance_mm", "FDM", "clr_M3", "printed M3 clearance hole"),
+    ("acrylic_thin_mm", "LASER", "t_thin", "acrylic sheet: deck, cover, payload plate, panels, small plates, 3 mm shims"),
+    ("acrylic_thick_mm", "LASER", "t_thick", "acrylic sheet: chassis plate, 6 mm shims"),
+    ("acrylic_thickness_tol_mm", "LASER", "t_tol", "+- sheet thickness covered by the fastener stack-up check (V19)"),
     ("mating_clearance_mm", "FDM", "mate_clr", "per side, removable mating parts"),
     ("payload_gap_mm", "D", "payload_gap", "cover top -> payload plate"),
     ("payload_max_mass_kg", "D", "payload_max_mass", "verified payload on the top plate"),
     ("battery_centre_x_mm", "D", "batt_xc", "battery centre X"),
     ("battery_adjust_mm", "D", "batt_adjust", "+- guide / end-stop slot travel"),
 ]
+
+
+# ---------------------------------------------------------------------------
+# Rev F: bolted-joint stack-ups. V19 picks the screw length for every joint from the standard lengths and proves it for the
+# nominal sheet thickness AND +-LASER["t_tol"] on every acrylic layer (and +-0.15 mm on printed layers).
+#   layers: (label, thickness, tolerance) clamped under the head, washers included
+#   target: ("tapped", plate)  thread tapped in the acrylic chassis: engagement 3.5 mm .. thinnest plate (never protrudes)
+#           ("insert", depth)  heat-set insert hole in a printed part: engagement >= 3 mm, tip >= 0.5 mm off the bottom
+#           ("nut", p_max)     M3 nyloc (4 mm): >= 1 mm thread past the nut, <= p_max (clearance budget below)
+#           ("standoff", L)    female-female standoff of length L, one screw from the top only
+# ---------------------------------------------------------------------------
+STD_LEN = {"M3": [6, 8, 10, 12, 16, 20, 25, 30, 35, 40, 45], "M3_uncommon": [14, 18],
+           "M2.5": [4, 5, 6, 8, 10, 12, 16, 20], "M5": [12, 16, 20, 25, 30]}
+_TA = LASER["t_tol"]
+_PR = 0.15                                                   # printed-layer tolerance (assumed)
+WASHER = ("washer", 0.5, 0.0)
+
+
+def joints():
+    """Bolted joints that depend on the Rev F stack (acrylic + printed add-ons). qty = number of screws."""
+    tA, tT = LASER["t_thin"], LASER["t_thick"]
+    return [
+        dict(id="J02", what="Motor mount -> chassis (from the top, into the mount inserts)", size="M3", head="socket cap",
+             qty=7, layers=[WASHER, ("chassis acrylic", tT, _TA)], target=("insert", FDM["insert_M3_l"])),
+        dict(id="J02b", what="Rear-left motor-mount bolt, through the battery end-stop foot (shared fixing)", size="M3",
+             head="socket cap", qty=1, layers=[WASHER, ("end-stop foot (printed)", 3.0, _PR), ("chassis acrylic", tT, _TA)],
+             target=("insert", FDM["insert_M3_l"])),
+        dict(id="J03", what="Rocker clevis -> chassis (from below, into the tapped chassis)", size="M3", head="socket cap",
+             qty=2, layers=[WASHER, ("clevis plate (printed)", 5.0, _PR)], target=("tapped", tT)),
+        dict(id="J06", what="Top cover -> mast post head (no payload plate)", size="M3", head="button",
+             qty=4, layers=[WASHER, ("cover acrylic", tA, _TA), ("post hex socket (open)", D["post_hex_socket"][1], 0.2)],
+             target=("insert", D["post_head_depth"])),
+        dict(id="J07", what="Payload plate + spacer + cover -> mast post head", size="M3", head="socket cap",
+             qty=4, layers=[WASHER, ("payload acrylic", tA, _TA), ("payload spacer (printed)", D["payload_gap"], _PR),
+                            ("cover acrylic", tA, _TA), ("post hex socket (open)", D["post_hex_socket"][1], 0.2)],
+             target=("insert", D["post_head_depth"])),
+        dict(id="J08", what="Corner block -> chassis (from below)", size="M3", head="button",
+             qty=4, layers=[WASHER, ("chassis acrylic", tT, _TA)], target=("insert", D["corner_bottom_depth"])),
+        dict(id="J09", what="Enclosure panel -> corner block", size="M3", head="button",
+             qty=16, layers=[WASHER, ("panel acrylic", tA, _TA)], target=("insert", D["corner_ins_depth"])),
+        dict(id="J10", what="Battery guides (4) + end stop (1) -> chassis grid", size="M3", head="button",
+             qty=5, layers=[WASHER, ("tab (printed)", 3.0, _PR)], target=("tapped", tT)),
+        dict(id="J11", what="XT60 bracket -> chassis", size="M3", head="socket cap",
+             qty=2, layers=[WASHER, ("bracket foot (printed)", 5.0, _PR)], target=("tapped", tT)),
+        dict(id="J12", what="plate_llc / plate_buck + 6 mm nylon spacer -> chassis grid", size="M3", head="socket cap",
+             qty=None, layers=[WASHER, ("plate acrylic", tA, _TA), ("nylon spacer M3 x 6", D["plate_feet_h"], 0.1)],
+             target=("tapped", tT)),
+        dict(id="J13", what="Small plates: rest standoff (M3 x 6 F-F hex standoff, screwed from the top only)", size="M3",
+             head="button", qty=None, layers=[WASHER, ("plate acrylic", tA, _TA)], target=("standoff", D["plate_feet_h"])),
+        dict(id="J14", what="plate_ssd / plate_esp32 / plate_imu + spacer -> deck (nyloc under the deck)", size="M3",
+             head="socket cap", qty=None, layers=[WASHER, ("plate acrylic", tA, _TA), ("nylon spacer M3 x 6", D["plate_feet_h"], 0.1),
+                                                  ("deck acrylic", tA, _TA), WASHER], target=("nut", 5.0)),
+        dict(id="J15", what="Stereo camera bracket -> deck (nyloc under the deck)", size="M3", head="socket cap",
+             qty=4, layers=[("bracket foot (printed)", 5.0, _PR), ("deck acrylic", tA, _TA), WASHER], target=("nut", 5.0)),
+        dict(id="J16", what="Cable clip -> chassis grid", size="M3", head="button",
+             qty=12, layers=[WASHER, ("clip base (printed)", 2.5, _PR)], target=("tapped", tT)),
+        dict(id="J17", what="Cable clip -> deck grid (nyloc under the deck), if clips are used on the deck", size="M3",
+             head="button", qty=0, layers=[WASHER, ("clip base (printed)", 2.5, _PR), ("deck acrylic", tA, _TA), WASHER],
+             target=("nut", 6.0)),
+        dict(id="J18", what="uwb_adapter_plate + spacer -> payload plate (nyloc under)", size="M3", head="socket cap",
+             qty=None, layers=[WASHER, ("plate acrylic", tA, _TA), ("nylon spacer M3 x 6", D["plate_feet_h"], 0.1),
+                               ("payload acrylic", tA, _TA), WASHER], target=("nut", 10.0)),
+    ]
+
+
+NUT_H = {"M3": 4.0, "M2.5": 3.5}                             # nyloc heights (DIN 985)
+
+
+def _lens(size):
+    return [(L, False) for L in STD_LEN[size]] + [(L, True) for L in STD_LEN.get(size + "_uncommon", [])]
+
+
+def solve_joint(j):
+    """Choose the screw length for one joint (V19). Rules per target type (see the table comment above); a length must
+    satisfy them for the extreme stack (all layers at -tol and at +tol). Prefers common lengths; for threads into the
+    part (insert / tapped / standoff) the longest valid length (most engagement), for nuts the shortest."""
+    grip = sum(t for _, t, _ in j["layers"])
+    tol = sum(tt for _, _, tt in j["layers"])
+    kind, arg = j["target"]
+    ok_l = []
+    for L, unc in _lens(j["size"]):
+        e_nom = L - grip
+        e_min, e_max = e_nom - tol, e_nom + tol
+        if kind == "tapped":
+            ok = e_min >= 3.5 and e_max <= arg - LASER["t_tol"]
+            res = dict(engage=(e_min, e_nom, e_max), rule="engagement 3.5 mm .. thinnest plate %.1f mm (no protrusion)"
+                       % (arg - LASER["t_tol"]))
+        elif kind in ("insert", "standoff"):
+            ok = e_min >= 3.0 and e_max <= arg - 0.5
+            res = dict(engage=(e_min, e_nom, e_max), rule="engagement >= 3.0 mm, tip >= 0.5 mm off the bottom of the "
+                       "%.1f mm %s" % (arg, "insert hole" if kind == "insert" else "standoff"))
+        else:
+            nh = NUT_H[j["size"]]
+            p = (e_min - nh, e_nom - nh, e_max - nh)
+            ok = p[0] >= 1.0 and p[2] <= arg
+            res = dict(engage=p, rule="thread past the nyloc 1.0 .. %.1f mm" % arg)
+        if ok:
+            ok_l.append((L, unc, res))
+    if not ok_l:
+        return dict(ok=False, L=None, uncommon=False, grip=grip, tol=tol, engage=(0, 0, 0), rule="no standard length fits")
+    common = [x for x in ok_l if not x[1]] or ok_l
+    pick = common[0] if kind == "nut" else common[-1]
+    return dict(ok=True, L=pick[0], uncommon=pick[1], grip=grip, tol=tol, **pick[2])
+
+
+def solve_standoff_joint(j):
+    """F-F standoff with a screw from each end: e_bottom, e_top >= 2.0 mm and e_bottom + e_top <= standoff - 0.5."""
+    gb = sum(t for _, t, _ in j["bottom"]); tb = sum(tt for _, _, tt in j["bottom"])
+    gt = sum(t for _, t, _ in j["top"]); tt_ = sum(tt for _, _, tt in j["top"])
+    best = None
+    for Lb, ub in _lens(j["size"]):
+        for Lt, ut in _lens(j["size"]):
+            eb = (Lb - gb - tb, Lb - gb, Lb - gb + tb)
+            et = (Lt - gt - tt_, Lt - gt, Lt - gt + tt_)
+            if eb[0] >= 2.0 and et[0] >= 2.0 and eb[2] + et[2] <= j["standoff"] - 0.5:
+                score = (min(eb[0], et[0]), -(ub + ut))
+                if best is None or score > best[0]:
+                    best = (score, Lb, Lt, eb, et)
+    if best is None:
+        return dict(ok=False)
+    return dict(ok=True, Lb=best[1], Lt=best[2], eb=best[3], et=best[4])
+
+
+def castor_bolt_table():
+    """Castor M5 bolt length per shim stack s (castor plate + shims + pad, nut in the pad channel): the nut must be
+    >= 80 % engaged and the tip >= 1 mm below the pad top -> 10.4 + s <= L - washers <= 12.0 + s (castor plate 3 mm,
+    UNVERIFIED). Washers DIN 125 M5, 1.0 mm."""
+    pt = hw("castor.plate_t")
+    nut_bot = D["rocker_pad_t"] - FDM["nut_M5_t"] - FDM["nut_M5_recess"]       # 4.2 above the pad underside
+    lo_off = pt + nut_bot + 0.8 * 4.0
+    hi_off = pt + D["rocker_pad_t"] - 1.0
+    rows = []
+    for s in range(0, int(sum(D["castor_shim_set"])) + 1):
+        combo = shim_combination(s)
+        pick = None
+        for L in STD_LEN["M5"]:
+            for w in range(0, 4):
+                if lo_off + s <= L - w <= hi_off + s:
+                    pick = (L, w)
+                    break
+            if pick:
+                break
+        rows.append((s, combo, pick))
+    return rows, lo_off, hi_off
+
+
+def standoff_joints():
+    """Two-sided F-F standoff joints (one screw from each end): (id, what, size, standoff L, bottom layers, top layers)."""
+    return [
+        dict(id="J19", what="Raspberry Pi 5 on M2.5 x 6 F-F standoffs on the deck", size="M2.5", qty=4,
+             standoff=D["pi_standoff_h"], bottom=[WASHER, ("deck acrylic", LASER["t_thin"], _TA)],
+             top=[("Pi 5 PCB", 1.6, 0.1)]),
+        dict(id="J20", what="MDD10A on M2.5 x 8 F-F standoffs on the chassis (bottom screws fitted before the rocker)",
+             size="M2.5", qty=4, standoff=D["mdd_standoff_h"], bottom=[WASHER, ("chassis acrylic", LASER["t_thick"], _TA)],
+             top=[("MDD10A PCB", 1.6, 0.1)]),
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -613,3 +830,39 @@ def castor_centres():
 
 def clevis_bolt_xy():
     return [(D["castor_x"] + dx, dy) for (dx, dy) in D["clevis_bolts"]]
+
+
+def end_stop_shared_bolts():
+    """Rev F: motor-mount bolts that pass through the battery end-stop foot (the grid node next to them cannot exist)."""
+    xa, xb = D["batt_xc"] - hw("battery.w") / 2 + 1.0, D["batt_xc"] + hw("battery.w") / 2 - 1.0
+    return [(bx, by) for (bx, by) in D["mm_bolts"] if xa < bx < xb and by > D["batt_y1"]]
+
+
+def end_stop_nodes():
+    """Grid nodes used by the battery end stop: inside its foot and >= 9 mm from every motor-mount bolt."""
+    xa, xb = D["batt_xc"] - hw("battery.w") / 2 + 1.0, D["batt_xc"] + hw("battery.w") / 2 - 1.0
+    bolts = [(bx, s_ * by) for (bx, by) in D["mm_bolts"] for s_ in (1, -1)]
+    return [(nx, 80.0) for nx in grid_nodes_in(xa, xb, 0, 1, inset=4.0)[0]
+            if all(math.hypot(nx - bx, 80.0 - by) >= 9.0 for (bx, by) in bolts)]
+
+
+def corner_blocks():
+    """Rev F enclosure corner blocks, inside the 4 panel corners. Faces are (axis, sign) of the outward normals touching a
+    panel. The same printed design is used 4 times: going anticlockwise (seen from above) face 'a' comes before face 'b'.
+    Returns dicts: key, x0, x1, y0, y1, centre (cx, cy), a, b."""
+    t, B = D["wall_t"], D["corner_block"]
+    x0, x1, yh = D["x_rear"], D["x_front"], D["y_half"]
+    out = []
+    for key, sx, sy, a, b in (("FL", 1, 1, ("x", 1), ("y", 1)), ("FR", 1, -1, ("y", -1), ("x", 1)),
+                              ("RL", -1, 1, ("y", 1), ("x", -1)), ("RR", -1, -1, ("x", -1), ("y", -1))):
+        xa = (x1 - t - B, x1 - t) if sx > 0 else (x0 + t, x0 + t + B)
+        ya = (yh - t - B, yh - t) if sy > 0 else (-yh + t, -yh + t + B)
+        out.append(dict(key=key, x0=xa[0], x1=xa[1], y0=ya[0], y1=ya[1], cx=(xa[0] + xa[1]) / 2, cy=(ya[0] + ya[1]) / 2,
+                        a=a, b=b))
+    return out
+
+
+def corner_insert_heights(face_key):
+    """Absolute Z of the two horizontal inserts in face 'a' or 'b' of a corner block."""
+    lo, hi = D["corner_ins_" + face_key]
+    return (D["z_base_top"] + lo, D["z_shell_top"] + hi)

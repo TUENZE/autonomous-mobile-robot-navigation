@@ -1,4 +1,4 @@
-"""Generated engineering reports and drawings (Rev E).  Everything here is derived from params.py, the CAD
+"""Generated engineering reports and drawings (Rev F).  Everything here is derived from params.py, the CAD
 geometry and this build's validation results, so the documents cannot drift from the model.
 
 Outputs
@@ -8,15 +8,19 @@ Outputs
   docs/SENSOR_TF_TABLE.md + output/ros/amr_chassis.urdf   REP-103 frames (nominal CAD values)
   docs/KEY_PARAMETERS.md                      named key parameters with units
   docs/EXPANSION_INTERFACES.md                interface data table (included by FUTURE_EXPANSION_GUIDE.md)
+  docs/FASTENER_SCHEDULE.md                   Rev F: screw lengths proven by V19, castor bolt table, purchase list
   output/drawings/interfaces_*.svg, ground_clearance_side_view.svg, cable_routing_top_view.svg
 """
 import os
 import math
 import xml.etree.ElementTree as ET
-from params import (HW, D, FDM, hw, PARAM_DOC, expansion_zone_boxes, cam_lens_y, pi_to_robot, wheel_axial,
+from params import (HW, D, FDM, LASER, hw, PARAM_DOC, expansion_zone_boxes, cam_lens_y, pi_to_robot, wheel_axial,
                     plate_fix_nodes, mdd_rect, castor_centres)
 import assembly as A
 import parts as P
+
+D_LASER_TOL = LASER["t_tol"]
+REV = "Rev F"
 
 COUPON_FOR = {"motor": "C1", "castor": "C2", "xt60": "C3", "mdd10a": "C4", "cam": "C5"}
 ADJUSTABLE = {"castor.hole_pitch": "diagonal slots accept 36-46 mm square patterns",
@@ -46,18 +50,25 @@ def readiness(m, results):
         r = geo.get(cid)
         if r is not None and r["status"] == "FAIL" and m["name"] in r["evidence"]:
             return "BLOCKED - DESIGN REVISION REQUIRED", "%s failed for this part" % cid
+    if m.get("proc") == "LASER":
+        r = geo.get("V18")
+        if r is not None and r["status"] == "FAIL" and m["name"] in r["evidence"]:
+            return "BLOCKED - DESIGN REVISION REQUIRED", "V18 failed for this part"
     if m["kind"] == "coupon":
         return "READY FOR FIT TEST", "fit-test coupon"
     _s, open_items = release_status(m)
     if open_items:
         return "BLOCKED - MEASUREMENT REQUIRED", "; ".join(open_items)
+    if m.get("proc") == "LASER":
+        return "READY FOR CUTTING", ("2D profile verified (V18); %s; sheet thickness %.0f mm nominal, joints proven for "
+                                     "+-%.1f mm (V19)" % (m["material"], m["sheet_t"], D_LASER_TOL))
     if m.get("gate") and m["gate"] in D.get("waived_gates", {}):
         return "READY FOR PRINT", ("critical inputs from the manufacturer drawing; release gate %s WAIVED (%s) - printed without "
                                    "a physical fit test" % (m["gate"], D["waived_gates"][m["gate"]]))
     if m.get("gate"):
         return "READY FOR PRINT", ("critical inputs from the manufacturer drawing, not yet physically fitted: release only "
                                    "after fit-test coupon %s PASSES on the real hardware" % m["gate"])
-    return "READY FOR PRINT", "all critical inputs documented or tolerance-designed; V01-V17 PASS"
+    return "READY FOR PRINT", "all critical inputs documented or tolerance-designed; V01-V19 PASS"
 
 
 # ---------------------------------------------------------------------------
@@ -78,9 +89,14 @@ def verification_register(docs, results, manifest):
          "| Requirement | Expected | Verified value | Source | Method | Remaining uncertainty | Status | Corrective action | Manufacturing impact |",
          "|---|---|---|---|---|---|---|---|---|"]
     req = {"V01": ("Every part one valid closed solid", "1 solid, valid", "B-rep", "none"),
-           "V02": ("STL export integrity", "watertight, 1 shell, volume +-1 %", "STL re-read", "none"),
-           "V03": ("Fits printer bed", "<= 225 x 185 x 200 mm", "print-oriented bbox", "workshop printer model unknown (IR-16)"),
+           "V02": ("STL export integrity (printed parts)", "watertight, 1 shell, volume +-1 %", "STL re-read", "none"),
+           "V03": ("Printed parts fit a standard bed", "<= %.0f x %.0f x %.0f mm" % FDM["bed"], "print-oriented bbox",
+                   "workshop printer model unknown (IR-16)"),
            "V04": ("Support-free printing", "no overhang > 45 deg, bridge <= 25 mm", "mesh facets + B-rep bridges", "printer bridging quality"),
+           "V18": ("Laser parts: 2D profile, DXF = model, acrylic-safe geometry", "exact; no sharp re-entrant corners; "
+                   "ligament >= %.1f mm" % LASER["min_web"], "B-rep face + DXF read back", "laser kerf / sheet stock"),
+           "V19": ("Fastener stack-ups over the sheet tolerance", "standard length fits at +-%.1f mm" % LASER["t_tol"],
+                   "stack-up per joint", "actual sheet thickness (measure)"),
            "V05": ("No static interference", "0 clashes", "exact B-rep boolean", "envelopes of UNVERIFIED parts"),
            "V06": ("Minimum clearances (incl. castor-castor >= 5 mm)", "per pair", "distToShape", "castor swivel radius estimate"),
            "V07": ("Tool access to every fastener", "all corridors clear", "tool-corridor solids", "tool sizes nominal"),
@@ -90,7 +106,7 @@ def verification_register(docs, results, manifest):
            "V11": ("Stereo FOV unobstructed, baseline 120.000 mm", "clear, 120.000", "frustum boolean", "lens housing height UNVERIFIED"),
            "V12": ("Pi 5 cooling path, FPC length, payload air gap", "intake >= 10 mm, gap >= 15 mm", "geometry", "thermal not simulated"),
            "V13": ("Rocker articulation and end stop", "free within stop, hard stop beyond", "rotated B-rep sweep", "castor height"),
-           "V14": ("Structural safety factor", ">= 3 (beam theory)", "hand calculation", "printed-material properties, not FEA"),
+           "V14": ("Structural safety factor", ">= 3 (beam / plate theory); acrylic static <= long-term stress", "hand calculation", "typical material properties, not FEA"),
            "V15": ("Expansion envelopes free; reserved area", "free; 15-25 %", "B-rep boolean + areas", "none"),
            "V16": ("Ground clearance", ">= 13 mm", "lowest point of non-rolling parts", "tyre deflection ~1 mm"),
            "V17": ("Drive axes coaxial; CAD / hardware / URDF consistent", "identical axes, mirror symmetry", "B-rep axes + URDF parse", "none")}
@@ -99,8 +115,8 @@ def verification_register(docs, results, manifest):
         if not a:
             continue
         st = "PASS" if r["status"] == "PASS" else ("FAIL" if r["status"] == "FAIL" else "UNVERIFIED")
-        L.append("| %s %s | %s | %s | CAD (Rev E) | %s | %s | **%s** | %s | %s |" % (
-            r["id"], a[0], a[1], r["evidence"].replace("|", "/"), a[2], a[3], st,
+        L.append("| %s %s | %s | %s | CAD (%s) | %s | %s | **%s** | %s | %s |" % (
+            r["id"], a[0], a[1], r["evidence"].replace("|", "/"), REV, a[2], a[3], st,
             "-" if st == "PASS" else "see DESIGN_REVIEW_REPORT", "none" if st == "PASS" else "blocks the affected parts"))
     L += ["", "## B. Purchased-hardware dimensions", "",
           "Class: **critical** = blocks printing of a part; **critical - documented** = a part depends on it and it comes from a "
@@ -193,7 +209,8 @@ def mass_report(docs, results, sections, massinfo):
     L = ["# Mass distribution and stability assessment (auto-generated)", "",
          "Result: **%s** - %s" % (r["V10"]["status"], r["V10"]["evidence"]), "",
          "Printed-part masses are estimated from the CAD volume with the print settings (walls x 0.45 mm + infill, "
-         "density 1.25 g/cm3). Hardware masses carry the status of their source; a 180 g wiring/fastener allowance is included.", "",
+         "density 1.25 g/cm3); laser-cut acrylic parts are solid (%.2f g/cm3, typical cast PMMA). Hardware masses carry the "
+         "status of their source; a 180 g wiring / fastener / standoff allowance is included." % LASER["density"], "",
          "| Item | Mass (g) | X | Y | Z | Source / status |", "|---|---|---|---|---|---|"]
     for n, m, c in massinfo["items"]:
         g = n.split("_")[0] if n.split("_")[0] in src else n
@@ -346,6 +363,8 @@ def _param_value(grp, key):
         return hw(key)
     if grp == "FDM":
         return FDM[key]
+    if grp == "LASER":
+        return LASER[key]
     v = D[key]
     if key == "x_front":
         return D["x_front"] - D["x_rear"]
@@ -363,9 +382,9 @@ def expansion_tables(docs, results, massinfo=None):
     L = ["# Expansion interface data (auto-generated; included by FUTURE_EXPANSION_GUIDE.md)", "",
          "| ID | Location | Mounting pattern | Thread / fixing | Footprint (mm) | Clear height (mm) | Cable routing | "
          "Structural / CG restrictions | Verified |", "|---|---|---|---|---|---|---|---|---|"]
-    fix = {"CH": "M3 heat-set insert installed in the node (or M3 + nut where the underside is reachable)",
-           "DK": "M3 x (part + 6 + 4 + nut) through the deck + nyloc under the deck",
-           "PL": "M3 through the plate + nyloc under the plate"}
+    fix = {"CH": "M3 into the node tapped M3 by hand (engagement 3.5-5.5 mm: never protrude below the plate, rocker zone)",
+           "DK": "M3 through the deck + washer + nyloc under the deck (FASTENER_SCHEDULE J14)",
+           "PL": "M3 through the plate + washer + nyloc under the plate (J18)"}
     route = {"CH": "chassis tie anchors; up through the deck slots", "DK": "deck slots (45-55, +-10) and (120-136, +-34..48)",
              "PL": "payload cable slots (95, +-30) through plate and cover"}
     restr = {"CH": "<= 300 g per zone (low, good for CG)", "DK": "<= 150 g per zone; keep the Pi intake clear",
@@ -384,11 +403,11 @@ def expansion_tables(docs, results, massinfo=None):
               "payload slot (95, +30)", "keep 30 mm from metal posts", "V05"),
              ("IF-PLATES", "any grid", "n x m pitch module, holes at the extreme nodes", "per level", "(20n + 12) x (20m + 12)",
               "per level", "plate tie slots", "module mass per level rules", "V05/V07"),
-             ("IF-BATT", "chassis rear", "guide tabs on (-20|0, -20|40); end stop on (-20|0, 80)", "M3 into inserts",
+             ("IF-BATT", "chassis rear", "guide tabs on (-20|0, -20|40); end stop on (-20|0, 80)", "M3 x 8 into tapped nodes",
               "battery %.0f +-8 wide, %.0f +-4 long, <= %.0f high" % (hw("battery.w"), hw("battery.l"), D["lower_tier_h"] - 8),
               "%.0f" % (D["lower_tier_h"] - D["batt_ledge"][1]), "battery lead to XT60 (right)", "heaviest item - keep low", "V05/V07"),
-             ("IF-SHELL", "enclosure faces", "parametric apertures `D['shell_apertures']`", "-", "teardrop holes, any size",
-              "-", "through the aperture", "reprint shell (PLA, 1 part)", "V04 after change")]
+             ("IF-SHELL", "enclosure panels", "parametric apertures `D['shell_apertures']`", "-", "round holes, any size",
+              "-", "through the aperture", "re-cut one 3 mm acrylic panel (minutes on the laser)", "V18 after change")]
     for e in extra:
         L.append("| %s |" % " | ".join(e))
     _w(os.path.join(docs, "EXPANSION_INTERFACES.md"), L)
@@ -434,7 +453,7 @@ def interface_drawings(out):
         body.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="#000" stroke-width="0.6"/>' % (a, b_, c - a, d - b_))
         for n, s in list(pr.items()) + [(h["name"], h["shape"]) for h in hwi if h["kind"] in ("body", "envelope")]:
             bb = s.BoundBox
-            if bb.ZMax < za + 0.5 or bb.ZMin > zb - 0.5 or n in ("enclosure_shell", "top_cover", "chassis_plate", "deck_plate", "payload_plate"):
+            if bb.ZMax < za + 0.5 or bb.ZMin > zb - 0.5 or n in ("top_cover", "chassis_plate", "deck_plate", "payload_plate") + A.ENCLOSURE:
                 continue
             body.append(_bb_rect(T, bb, 'fill="#bbbbbb" fill-opacity="0.35" stroke="#777" stroke-width="0.2"'))
         for n, (zx0, zx1, zy0, zy1, _a, _b) in zones.items():
@@ -471,6 +490,7 @@ def interface_drawings(out):
         files.append(p)
     files.append(ground_clearance_drawing(out))
     files.append(cable_drawing(out))
+    files.append(tap_map(out))
     return files
 
 
@@ -545,7 +565,7 @@ def cable_drawing(out):
     body.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="#000" stroke-width="0.6"/>' % (a, b_, c - a, d - b_))
     for n, s in A.printed().items():
         bb = s.BoundBox
-        if n in ("enclosure_shell", "top_cover", "chassis_plate", "deck_plate", "payload_plate") or \
+        if n in ("top_cover", "chassis_plate", "deck_plate", "payload_plate") + A.ENCLOSURE or \
                 bb.ZMin > D["z_deck_bot"] or bb.ZMax < D["z_base_top"] + 0.5:
             continue
         body.append(_bb_rect(T, s.BoundBox, 'fill="#cfd8dc" fill-opacity="0.5" stroke="#90a4ae" stroke-width="0.2"'))
@@ -584,6 +604,179 @@ def build_all(out, docs, results, sections, massinfo, manifest, log=print):
     ok, msg = tf_and_urdf(docs, out)
     key_parameters(docs)
     expansion_tables(docs, results, massinfo)
+    fastener_schedule(docs, results)
     files = interface_drawings(out)
     log("reports: register, collision, mass, TF/URDF (%s), parameters, expansion, %d drawings" % (msg, len(files)))
     return ok, msg
+
+
+# ---------------------------------------------------------------------------
+# Rev F: fastener schedule + purchase list (generated from the joint table, so it can never drift from V19)
+# ---------------------------------------------------------------------------
+def _joint_qty(j):
+    if j["qty"] is not None:
+        return j["qty"]
+    if j["id"] == "J12":
+        return sum(len(P.plate_fix_rest(n, z)[0]) for n, z in P.LEVEL1_PLATES.items())
+    if j["id"] == "J14":
+        return sum(len(P.plate_fix_rest(n, z)[0]) for n, z in P.DECK_PLATES.items())
+    if j["id"] == "J18":
+        return len(P.plate_fix_rest("uwb_adapter_plate", P.uwb_zone())[0])
+    if j["id"] == "J13":
+        zones = list(P.LEVEL1_PLATES.items()) + list(P.DECK_PLATES.items()) + [("uwb_adapter_plate", P.uwb_zone())]
+        return sum(len(P.plate_fix_rest(n, z)[1]) for n, z in zones)
+    return 0
+
+
+def fastener_schedule(docs, results):
+    from params import joints, solve_joint, standoff_joints, solve_standoff_joint, castor_bolt_table, LASER as LZ
+    st = {r["id"]: r for r in results}
+    L = ["# Fastener schedule and purchase list (auto-generated, Rev F)", "",
+         "Generated by `src/reports.py` from the joint table in `src/params.py`. Every length below is the one check **V19** "
+         "proved for the nominal sheet thickness **and** for +-%.1f mm on every acrylic layer (+-0.15 mm on printed "
+         "layers). V19: **%s** - %s" % (LZ["t_tol"], st.get("V19", {}).get("status", "not run"), st.get("V19", {}).get("evidence", "")), "",
+         "Rules for acrylic (cast PMMA): a flat washer under every head and nut that bears on acrylic; tighten snug "
+         "(about 0.4 N.m for M3 in tapped acrylic, 0.5 N.m into inserts); **no threadlocker and no solvent cleaners on "
+         "acrylic** (both cause crazing / cracks); screws into the tapped chassis must never protrude below the plate "
+         "(rocker roll zone).", "",
+         "## A. Joints that depend on the acrylic stack (checked by V19)", "",
+         "| ID | Joint | Qty | Screw | Grip (mm) | Engagement / protrusion min - nom - max (mm) | Rule |", "|---|---|---|---|---|---|---|"]
+    buy = {}
+
+    def add(k, n):
+        buy[k] = buy.get(k, 0) + n
+    for j in joints():
+        r = solve_joint(j)
+        q = _joint_qty(j)
+        scr = "%s x %s %s%s" % (j["size"], r["L"], j["head"], " (less common length)" if r.get("uncommon") else "")
+        L.append("| %s | %s | %d | %s | %.2f +- %.2f | %.2f - %.2f - %.2f | %s |" % (
+            j["id"], j["what"], q, scr, r["grip"], r["tol"], r["engage"][0], r["engage"][1], r["engage"][2], r["rule"]))
+        if q:
+            add("%s x %d %s" % (j["size"], r["L"], j["head"]), q)
+            nw = sum(1 for lay in j["layers"] if lay[0] == "washer")
+            if nw:
+                add("%s flat washer (DIN 125 / ISO 7089)" % j["size"], nw * q)
+            if j["target"][0] == "nut":
+                add("%s nyloc nut (DIN 985)" % j["size"], q)
+    L += ["", "## B. Standoff joints (one screw from each end of a female-female standoff)", "",
+          "| ID | Joint | Qty | Standoff | Bottom screw | Top screw | Engagement bottom / top (mm) |", "|---|---|---|---|---|---|---|"]
+    for j in standoff_joints():
+        r = solve_standoff_joint(j)
+        L.append("| %s | %s | %d | %s x %.0f F-F hex | %s x %d + washer | %s x %d | %.1f-%.1f / %.1f-%.1f |" % (
+            j["id"], j["what"], j["qty"], j["size"], j["standoff"], j["size"], r["Lb"], j["size"], r["Lt"],
+            r["eb"][0], r["eb"][2], r["et"][0], r["et"][2]))
+        add("%s x %.0f female-female hex standoff" % (j["size"], j["standoff"]), j["qty"])
+        add("%s x %d pan / socket head" % (j["size"], r["Lb"]), j["qty"])
+        add("%s x %d pan / socket head" % (j["size"], r["Lt"]), j["qty"])
+        add("%s flat washer (DIN 125 / ISO 7089)" % j["size"], j["qty"])
+    L += ["", "## C. Studs (set screws, DIN 913 / ISO 4026)", "",
+          "| ID | Where | Qty | Stud | How |", "|---|---|---|---|---|",
+          "| J04 | chassis -> pillar | 4 | M3 x 12 set screw | tap the 2.4 mm pillar hole M3, screw the stud in from the top until it is **flush with the underside**, spin the pillar on (10 mm spanner on its flats) |",
+          "| J05 | pillar -> deck -> mast post | 4 | M3 x 16 set screw | 5 mm into the pillar-top insert, deck over the 4 studs, spin the mast posts on (6 mm hex key in the post head) |"]
+    add("M3 x 12 set screw (DIN 913)", 4)
+    add("M3 x 16 set screw (DIN 913)", 4)
+    nfix = sum(len(P.plate_fix_rest(n, z)[0]) for n, z in list(P.LEVEL1_PLATES.items()) + list(P.DECK_PLATES.items())
+               + [("uwb_adapter_plate", P.uwb_zone())])
+    nrest = _joint_qty(dict(id="J13", qty=None))
+    add("M3 x 6 round nylon spacer (unthreaded, ID 3.2, OD 6-7)", nfix)
+    if nrest:
+        add("M3 x 6 female-female hex standoff (nylon or brass)", nrest)
+    L += ["", "## D. Joints that do not depend on the acrylic (unchanged from Rev E)", "",
+          "| Joint | Qty | Fastener | Note |", "|---|---|---|---|",
+          "| Motor face -> motor mount | 12 | M3 x 8 socket cap, **no washer** | never longer: 2.06-2.94 mm into the gearbox, MFR limit 3 mm (V09) |",
+          "| Rocker pivot | 1 | M5 x 55 socket cap + M5 nyloc + 2 x M5 washer | snug only; the beam must swing freely |",
+          "| Castor -> rocker beam | 8 | M5 bolt + M5 hex nut (in the pad channel) + M5 washer | length per table E |",
+          "| XT60EW flange -> bracket | 2 | M2.5 x 10 + M2.5 nut + 2 washers | washer OD >= 5 mm bridges the slot |",
+          "| Camera Module 3 -> bracket | 8 | M2 x 6 self-tapping (plastite) | |",
+          "| Wheels | 2 | M4 x 8 + washer (supplied with the Pololu 2687) | |",
+          "| Hex adapters | 4 | M3 set screws (supplied with the Pololu 2687) | adapter inner end 3.5 mm from the mount wall |"]
+    for k, n in (("M3 x 8 socket cap (motor face, no washer)", 12), ("M5 x 55 socket cap", 1), ("M5 nyloc nut (DIN 985)", 1),
+                 ("M5 hex nut (DIN 934)", 8), ("M2.5 x 10 pan / socket head", 2), ("M2.5 hex nut", 2),
+                 ("M2.5 flat washer (DIN 125 / ISO 7089)", 4), ("M2 x 6 self-tapping (plastite)", 8)):
+        add(k, n)
+    tbl, lo, hi = castor_bolt_table()
+    L += ["", "## E. Castor bolt length vs shim stack", "",
+          "Shim set (Rev F): **1 mm and 2 mm printed, 3 mm and 6 mm laser-cut acrylic**, two of each; one of each per castor "
+          "combines to 0-12 mm. The rocker-pad underside is at 79 mm = 76 mm catalogue castor height + **3 mm nominal shim** "
+          "(one laser-cut 3 mm shim per castor). Stack `s = 79 - measured castor height`, rounded to 1 mm. **Measure the "
+          "shims you actually got with a calliper** (acrylic sheet varies by about +-10 %%) and use the measured stack. Rule: "
+          "%.1f + s <= L - washers <= %.1f + s (nut >= 80 %% engaged, tip >= 1 mm below the pad top; castor plate 3 mm "
+          "UNVERIFIED). Washers DIN 125 M5, 1.0 mm." % (lo, hi), "",
+          "| Shim stack s (mm) | Shims | Bolt | Washers under the head |", "|---|---|---|---|"]
+    for s_, combo, pick in tbl:
+        L.append("| %s%d%s | %s | M5 x %d | %d |" % ("**" if s_ == int(D["castor_shim_nom"]) else "", s_,
+                                                   " (nominal)**" if s_ == int(D["castor_shim_nom"]) else "",
+                                                   " + ".join("%g" % c for c in combo) if combo else "-", pick[0], pick[1]))
+    nominal = [p for s_, c, p in tbl if s_ == int(D["castor_shim_nom"])][0]
+    add("M5 x %d socket / button head (castors, nominal stack)" % nominal[0], 8)
+    add("M5 flat washer (DIN 125, 1.0 mm)", 8 * (1 + nominal[1]) + 2)
+    ins = 8 + 8 + 8 + 4 * 5
+    L += ["", "## F. Heat-set inserts (printed parts only - inserts do not work in acrylic)", "",
+          "| Part | M3 x 5.7 inserts |", "|---|---|",
+          "| motor_mount_L / _R (chassis bolts) | 8 |", "| mast_post_1-4 (foot + head) | 8 |",
+          "| pillar_1-4 (both ends) | 8 |", "| corner_block_1-4 (2 + 2 panel faces, 1 bottom) | 20 |",
+          "| **Total** | **%d (+ 10 spare)** |" % ins, "",
+          "Rev E used 44 M3 + 8 M2.5 inserts, 18 of them in the chassis grid. Rev F needs no M2.5 inserts (Pi 5 and MDD10A sit "
+          "on standard standoffs) and none in the chassis (tapped acrylic)."]
+    add("M3 x 5.7 brass heat-set insert (+10 spare)", ins + 10)
+    L += ["", "## G. Purchase list (whole robot, Rev F)", "", "| Item | Qty |", "|---|---|"]
+    for k in sorted(buy):
+        L.append("| %s | %d |" % (k, buy[k]))
+    L += ["", "Tools: M3 hand tap + tap wrench (for the tapped chassis holes), M3 thread-cutting oil or water, 10 mm spanner "
+          "(pillars), hex keys 1.5 / 2 / 2.5 / 3 / 4 / 6 mm, soldering iron with an insert tip (printed parts only)."]
+    th = tapped_holes()
+    L += ["", "## H. Chassis holes to tap M3 (drawing: `output/drawings/system/chassis_tap_map.svg`)", "",
+          "The 6 mm acrylic chassis has a universal grid of 2.4 mm tap-ready holes; tap **only** the holes you use (below, %d "
+          "holes, + 2 per cable clip where you place it). Tap square to the plate, from the top, with a little water or "
+          "cutting oil, backing the tap out every half turn to clear the swarf. Coordinates in the robot frame (mm, origin "
+          "below the drive-axle midpoint, X forward, Y left)." % len(th), "",
+          "| # | X | Y | For |", "|---|---|---|---|"]
+    for i, (x, y, what) in enumerate(th, 1):
+        L.append("| %d | %.1f | %.1f | %s |" % (i, x, y, what))
+    _w(os.path.join(docs, "FASTENER_SCHEDULE.md"), L)
+
+
+def tapped_holes():
+    """Chassis holes the student taps M3 (Rev F), with their purpose."""
+    from params import end_stop_nodes, clevis_bolt_xy as cbx
+    out = [(x, y, "pillar stud (J04)") for (x, y) in D["pillars"]]
+    out += [(x, y, "rocker clevis screw from below (J03)") for (x, y) in cbx()]
+    out += [(x, y, "XT60 bracket (J11)") for (x, y) in P.xt60_foot_holes()]
+    for side in ("rear", "front"):
+        sg = -1 if side == "rear" else 1
+        xin = D["batt_xc"] + sg * (hw("battery.w") / 2 + D["batt_clear"])
+        nx = D["grid_pitch"] * round((xin - sg * 10.0) / D["grid_pitch"])
+        out += [(nx, ty, "battery guide %s (J10)" % side) for ty in D["batt_tab_y"]]
+    out += [(x, y, "battery end stop (J10)") for (x, y) in end_stop_nodes()]
+    for n, z in P.LEVEL1_PLATES.items():
+        out += [(x, y, "%s (J12)" % n) for (x, y) in P.plate_fix_rest(n, z)[0]]
+    return out
+
+
+def tap_map(out):
+    """Top view of the chassis with the holes to tap highlighted."""
+    sc = 1.3
+    ox, oy = 80.0, 168.0
+
+    def T(x, y):
+        return ox + x * sc, oy - y * sc
+    import laser as LS
+    body = []
+    f = A.laser_profile("chassis_plate")["face"]
+    b0 = A.printed()["chassis_plate"].BoundBox
+    for w in f.Wires:
+        pts = w.discretize(Deflection=0.05)
+        body.append('<polyline fill="none" stroke="#555" stroke-width="0.3" points="%s"/>' % " ".join(
+            "%.2f,%.2f" % T(p.x + b0.XMin, p.y + b0.YMin) for p in pts + pts[:1]))
+    for i, (x, y, what) in enumerate(tapped_holes(), 1):
+        q = T(x, y)
+        body.append('<circle cx="%.1f" cy="%.1f" r="4.2" fill="#d32f2f" fill-opacity="0.25" stroke="#d32f2f" stroke-width="0.6"/>' % q)
+        body.append('<text x="%.1f" y="%.1f" font-size="3.6" fill="#b71c1c">%d</text>' % (q[0] + 4.5, q[1] - 2.0, i))
+    q0 = T(0, 0)
+    body.append('<path d="M %.1f %.1f l 12 0 m -12 0 l 0 -12" stroke="#1565c0" stroke-width="0.6" fill="none"/>' % q0)
+    body.append('<text x="10" y="22" font-size="4.5">Red: tap M3 (numbers = FASTENER_SCHEDULE.md table H). Grey: every cut contour '
+                'of the 6 mm acrylic chassis (top view, X forward to the right, Y left up). Tap only what you use.</text>')
+    os.makedirs(os.path.join(out, "drawings", "system"), exist_ok=True)
+    p = os.path.join(out, "drawings", "system", "chassis_tap_map.svg")
+    _svg(p, 420, 297, body, "Chassis plate (6 mm acrylic) - holes to tap M3")
+    return p

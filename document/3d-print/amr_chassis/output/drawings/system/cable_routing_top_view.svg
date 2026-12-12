@@ -2,16 +2,26 @@
 <rect width="420" height="297" fill="white"/>
 <text x="10" y="12" font-size="7" font-weight="bold">Cable routing - chassis level</text>
 <rect x="26.7" y="51.0" width="288.6" height="234.0" fill="none" stroke="#000" stroke-width="0.6"/>
+<rect x="111.2" y="77.0" width="39.0" height="52.0" fill="#cfd8dc" fill-opacity="0.5" stroke="#90a4ae" stroke-width="0.2"/>
+<rect x="197.0" y="69.2" width="65.0" height="46.8" fill="#cfd8dc" fill-opacity="0.5" stroke="#90a4ae" stroke-width="0.2"/>
 <rect x="128.8" y="261.6" width="42.9" height="23.4" fill="#cfd8dc" fill-opacity="0.5" stroke="#90a4ae" stroke-width="0.2"/>
 <rect x="41.0" y="77.0" width="24.0" height="143.0" fill="#cfd8dc" fill-opacity="0.5" stroke="#90a4ae" stroke-width="0.2"/>
 <rect x="69.0" y="77.0" width="24.0" height="143.0" fill="#cfd8dc" fill-opacity="0.5" stroke="#90a4ae" stroke-width="0.2"/>
 <rect x="46.9" y="56.2" width="40.3" height="18.8" fill="#cfd8dc" fill-opacity="0.5" stroke="#90a4ae" stroke-width="0.2"/>
-<rect x="106.0" y="77.0" width="39.0" height="52.0" fill="#cfd8dc" fill-opacity="0.5" stroke="#90a4ae" stroke-width="0.2"/>
-<rect x="197.0" y="69.2" width="65.0" height="46.8" fill="#cfd8dc" fill-opacity="0.5" stroke="#90a4ae" stroke-width="0.2"/>
 <rect x="178.8" y="265.5" width="36.4" height="13.0" fill="#cfd8dc" fill-opacity="0.5" stroke="#90a4ae" stroke-width="0.2"/>
+<rect x="135.9" y="55.3" width="13.0" height="15.6" fill="#cfd8dc" fill-opacity="0.5" stroke="#90a4ae" stroke-width="0.2"/>
+<rect x="268.5" y="55.3" width="13.0" height="15.6" fill="#cfd8dc" fill-opacity="0.5" stroke="#90a4ae" stroke-width="0.2"/>
+<rect x="112.5" y="265.1" width="13.0" height="15.6" fill="#cfd8dc" fill-opacity="0.5" stroke="#90a4ae" stroke-width="0.2"/>
+<rect x="268.5" y="265.1" width="13.0" height="15.6" fill="#cfd8dc" fill-opacity="0.5" stroke="#90a4ae" stroke-width="0.2"/>
 <rect x="45.5" y="75.7" width="42.9" height="131.3" fill="#ffe082" fill-opacity="0.4" stroke="#f9a825" stroke-width="0.2"/>
 <rect x="159.3" y="127.7" width="109.8" height="80.6" fill="#ffe082" fill-opacity="0.4" stroke="#f9a825" stroke-width="0.2"/>
 <rect x="132.6" y="258.1" width="35.2" height="39.3" fill="#ffe082" fill-opacity="0.4" stroke="#f9a825" stroke-width="0.2"/>
+<rect x="159.3" y="127.9" width="109.9" height="80.2" fill="#ffe082" fill-opacity="0.4" stroke="#f9a825" stroke-width="0.2"/>
+<rect x="54.6" y="56.8" width="50.7" height="222.3" fill="#ffe082" fill-opacity="0.4" stroke="#f9a825" stroke-width="0.2"/>
+<rect x="156.1" y="136.2" width="71.5" height="83.2" fill="#ffe082" fill-opacity="0.4" stroke="#f9a825" stroke-width="0.2"/>
+<rect x="113.5" y="85.8" width="34.3" height="34.5" fill="#ffe082" fill-opacity="0.4" stroke="#f9a825" stroke-width="0.2"/>
+<rect x="205.8" y="71.5" width="34.4" height="42.1" fill="#ffe082" fill-opacity="0.4" stroke="#f9a825" stroke-width="0.2"/>
+<rect x="49.5" y="85.5" width="243.1" height="191.1" fill="#ffe082" fill-opacity="0.4" stroke="#f9a825" stroke-width="0.2"/>
 <line x1="104.7" y1="187.5" x2="104.7" y2="177.1" stroke="#000" stroke-width="11.7" stroke-linecap="round" opacity="0.5"/>
 <line x1="104.7" y1="158.9" x2="104.7" y2="148.5" stroke="#000" stroke-width="11.7" stroke-linecap="round" opacity="0.5"/>
 <rect x="99.9" y="198.6" width="9.6" height="6.4" fill="none" stroke="#6a1b9a" stroke-width="0.5"/>

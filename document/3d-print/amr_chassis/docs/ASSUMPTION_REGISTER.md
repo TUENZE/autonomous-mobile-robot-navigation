@@ -193,22 +193,23 @@ Rows marked *blocks* hold the listed part(s) at **HOLD** in the manufacturing ma
 | `x_rear` | -41.0 |
 | `x_front` | 181.0 |
 | `y_half` | 90.0 |
-| `corner_r` | 10.0 |
+| `corner_r` | 1.0 |
 | `wall_t` | 3.0 |
 | `shell_h` | 90.0 |
 | `z_shell_top` | 191.0 |
 | `cover_t` | 3.0 |
-| `cover_skirt_h` | 4.0 |
+| `cover_skirt_h` | 0.0 |
 | `lower_tier_h` | 42.0 |
 | `z_deck_bot` | 143.0 |
-| `deck_t` | 4.0 |
-| `z_deck_top` | 147.0 |
+| `deck_t` | 3.0 |
+| `z_deck_top` | 146.0 |
 | `deck_x` | (-36.0, 176.0) |
 | `deck_y` | 86.0 |
 | `grid_pitch` | 20.0 |
-| `chassis_grid_hole_d` | 4.0 |
-| `deck_grid_hole_d` | 3.4 |
+| `chassis_grid_hole_d` | 2.4 |
+| `deck_grid_hole_d` | 3.3 |
 | `grid_edge_min` | 9.0 |
+| `laser_plate_r` | 1.0 |
 | `motor_face_y` | 92.0 |
 | `mm_wall_t` | 5.5 |
 | `mm_half_x` | 24.0 |
@@ -227,12 +228,22 @@ Rows marked *blocks* hold the listed part(s) at **HOLD** in the manufacturing ma
 | `mm_bolts` | [(-16.0, 64.0), (16.0, 64.0), (-16.0, 82.0), (16.0, 82.0)] |
 | `castor_x` | 125.0 |
 | `castor_y` | 65.0 |
-| `castor_shim_set` | [1.0, 2.0, 3.0, 5.0] |
+| `castor_shim_set` | [1.0, 2.0, 3.0, 6.0] |
+| `castor_shim_laser` | [3.0, 6.0] |
+| `castor_shim_slots` | (39.0, 43.0) |
 | `pillars` | [(48.0, 80.7), (150.0, 80.7), (30.0, -80.7), (150.0, -80.7)] |
 | `pillar_d` | 12.0 |
-| `pillar_root_d` | 13.0 |
-| `shell_screw_pillars` | [(48.0, 80.7), (150.0, 80.7), (30.0, -80.7), (150.0, -80.7)] |
+| `pillar_flats` | 10.0 |
+| `pillar_hole_depth` | 8.0 |
+| `shell_screw_pillars` | [] |
 | `shell_screw_z` | 120.0 |
+| `corner_block` | 10.0 |
+| `corner_ins_a` | (14.0, -14.0) |
+| `corner_ins_b` | (44.0, -24.0) |
+| `corner_ins_depth` | 7.0 |
+| `corner_bottom_depth` | 8.0 |
+| `deck_notch_clear` | 1.0 |
+| `xt60_notch_clr` | 1.0 |
 | `batt_xc` | -10.0 |
 | `batt_y1` | 71.0 |
 | `batt_clear` | 0.5 |
@@ -255,7 +266,7 @@ Rows marked *blocks* hold the listed part(s) at **HOLD** in the manufacturing ma
 | `xt60_nose` | 8.0 |
 | `mdd_x0` | 61.0 |
 | `mdd_standoff_h` | 8.0 |
-| `plate_llc` | (35.0, 50.0, 30.0, 40.0) |
+| `plate_llc` | (39.0, 50.0, 30.0, 40.0) |
 | `plate_buck` | (115.0, 58.0, 50.0, 36.0) |
 | `plate_inset` | {'plate_buck': 8.0} |
 | `plate_feet_h` | 6.0 |
@@ -265,14 +276,14 @@ Rows marked *blocks* hold the listed part(s) at **HOLD** in the manufacturing ma
 | `pi_y0` | -40.0 |
 | `pi_standoff_h` | 6.0 |
 | `ssd_zone` | (-6.0, 43.0, -48.0, 72.0) |
-| `imu_zone` | (-32.0, -8.0, -24.0, 24.0) |
+| `imu_zone` | (-32.0, -8.0, -25.5, 25.5) |
 | `esp32_zone` | (80.0, 142.0, -85.0, -50.0) |
 | `mdd_access_slot` | (138.0, 150.0, -28.0, 28.0) |
 | `deck_slots` | [(120.0, 136.0, -48.0, -34.0), (120.0, 136.0, 34.0, 48.0), (45.0, 55.0, -10.0, 10.0)] |
 | `deck_rib` | (3.0, 8.0, 30.0) |
 | `cam_baseline` | 120.0 |
 | `cam_pitch` | 0.0 |
-| `cam_z` | 172.0 |
+| `cam_z` | 171.0 |
 | `cam_plate_t` | 4.5 |
 | `cam_standoff_h` | 2.5 |
 | `cam_plate_front_x` | 176.0 |
@@ -284,11 +295,13 @@ Rows marked *blocks* hold the listed part(s) at **HOLD** in the manufacturing ma
 | `shell_cam_chamfer` | 0.0 |
 | `post_d` | 12.0 |
 | `post_hex_socket` | (6.0, 8.0) |
+| `post_foot_depth` | 10.0 |
+| `post_head_depth` | 8.0 |
 | `stud` | M3 x 16 set screw (DIN 913) |
 | `payload_gap` | 25.0 |
 | `payload_plate` | (20.0, 160.0, -87.0, 87.0) |
-| `payload_t` | 4.0 |
-| `payload_rib` | (3.0, 6.0) |
+| `payload_t` | 3.0 |
+| `payload_rib` | (0.0, 0.0) |
 | `payload_cable_slots` | [(95.0, 30.0), (95.0, -30.0)] |
 | `payload_max_mass` | 0.35 |
 | `tip_angle_min` | 15.0 |
@@ -297,4 +310,5 @@ Rows marked *blocks* hold the listed part(s) at **HOLD** in the manufacturing ma
 | `shell_apertures` | [] |
 | `clip` | (28.0, 10.0, 12.0, 8.0) |
 | `vent_w` | 4.0 |
-| `expansion_zones` | {'CH-X1': (28.0, 54.0, -50.0, 26.0, None, None, 'chassis grid (insert-ready)', 'rear-centre, between battery and MDD10A'), 'CH-X2': (142.0, 176.0, 40.0, 73.0, None, None, 'chassis grid (insert-ready)', 'front-left'), 'CH-X3': (158.0, 176.0, -73.0, -40.0, None, None, 'chassis grid (insert-ready)', 'front-right'), 'DK-X1': (-30.0, 22.0, -80.0, -52.0, None, None, 'deck grid', 'deck rear-right'), 'DK-X2': (-30.0, -10.0, 28.0, 80.0, None, None, 'deck grid', 'deck rear-left'), 'DK-X3': (122.0, 150.0, 28.0, 72.0, None, None, 'deck grid', 'deck front-left'), 'PL-X1': (22.0, 158.0, -84.0, 10.0, None, None, 'payload grid', 'payload plate, right/centre (LiDAR, RGB-D, antennas)'), 'PL-X2': (92.0, 158.0, 14.0, 74.0, None, None, 'payload grid', 'payload plate, front-left (beside the UWB adapter)')} |
+| `vents` | [((60.0, 128.0, 8.0), (140.0, 166.0)), ((96.0, 152.0, 8.0), (104.0, 120.0))] |
+| `expansion_zones` | {'CH-X1': (28.0, 54.0, -50.0, 26.0, None, None, 'chassis grid (tap-ready)', 'rear-centre, between battery and MDD10A'), 'CH-X2': (142.0, 176.0, 45.0, 73.0, None, None, 'chassis grid (tap-ready)', 'front-left'), 'CH-X3': (158.0, 176.0, -73.0, -45.0, None, None, 'chassis grid (tap-ready)', 'front-right'), 'DK-X1': (-26.0, 22.0, -80.0, -52.0, None, None, 'deck grid', 'deck rear-right'), 'DK-X2': (-26.0, -10.0, 28.0, 80.0, None, None, 'deck grid', 'deck rear-left'), 'DK-X3': (122.0, 150.0, 28.0, 72.0, None, None, 'deck grid', 'deck front-left'), 'PL-X1': (22.0, 158.0, -84.0, 10.0, None, None, 'payload grid', 'payload plate, right/centre (LiDAR, RGB-D, antennas)'), 'PL-X2': (92.0, 158.0, 14.0, 74.0, None, None, 'payload grid', 'payload plate, front-left (beside the UWB adapter)')} |

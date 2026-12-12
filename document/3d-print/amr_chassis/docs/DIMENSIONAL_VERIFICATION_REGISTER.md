@@ -7,23 +7,25 @@ Status: **PASS** = verified by a documented source or a computed check; **UNVERI
 
 | Requirement | Expected | Verified value | Source | Method | Remaining uncertainty | Status | Corrective action | Manufacturing impact |
 |---|---|---|---|---|---|---|---|---|
-| V01 Every part one valid closed solid | 1 solid, valid | 35 parts checked | CAD (Rev E) | B-rep | none | **PASS** | - | none |
-| V02 STL export integrity | watertight, 1 shell, volume +-1 % | 35 STL files re-read from disk | CAD (Rev E) | STL re-read | none | **PASS** | - | none |
-| V03 Fits printer bed | <= 225 x 185 x 200 mm | all parts fit; largest = chassis/shell/cover 222 x 180 mm footprint | CAD (Rev E) | print-oriented bbox | workshop printer model unknown (IR-16) | **PASS** | - | none |
-| V04 Support-free printing | no overhang > 45 deg, bridge <= 25 mm | all parts printable without support in the stated orientation | CAD (Rev E) | mesh facets + B-rep bridges | printer bridging quality | **PASS** | - | none |
-| V05 No static interference | 0 clashes | 109 bounding-box-overlapping pairs evaluated with exact B-rep boolean; 0 clashes | CAD (Rev E) | exact B-rep boolean | envelopes of UNVERIFIED parts | **PASS** | - | none |
-| V06 Minimum clearances (incl. castor-castor >= 5 mm) | per pair | 31 clearance pairs meet their requirement | CAD (Rev E) | distToShape | castor swivel radius estimate | **PASS** | - | none |
-| V07 Tool access to every fastener | all corridors clear | 83 access corridors clear | CAD (Rev E) | tool-corridor solids | tool sizes nominal | **PASS** | - | none |
-| V08 Hole patterns vs datasheets | exact | motor 6xM3 PCD31 = MFR coordinate table (both mounts, < 0.01 mm), castor 41x41 in slot range, Pi 5 58x49, MDD10A 78.74x55.88, CM3 21x12.5, baseline 120.000 mm | CAD (Rev E) | faces measured on CAD | datasheet accuracy | **PASS** | - | none |
-| V09 Drive-train stack-up, screw engagement, ground contact | engagement 1.5-3 mm, residual 0 | set-screw margin 0.55 mm worst case, shaft engagement 11.5-12.5 mm, M3 depth 2.06-2.94 mm (limit 3), boss clearance 0.60 mm, track 247.0 mm, castor shim 3 mm (window 68-79 mm) | CAD (Rev E) | analytic on CAD | wheel hub depth UNVERIFIED | **PASS** | - | none |
-| V10 Static stability >= 15 deg + payload | >= 15 deg, payload >= 0.35 kg | m=2.95 kg, CG x=59.9 z=104.5 mm, CG at 62% of wheelbase, drive load 38% | CAD (Rev E) | mass model | masses partly estimated | **PASS** | - | none |
-| V11 Stereo FOV unobstructed, baseline 120.000 mm | clear, 120.000 | both 66x41 deg frustums clear of every robot solid; baseline 120.000 mm on one rigid datum face | CAD (Rev E) | frustum boolean | lens housing height UNVERIFIED | **PASS** | - | none |
-| V12 Pi 5 cooling path, FPC length, payload air gap | intake >= 10 mm, gap >= 15 mm | vent 714 mm2 above fan, intake gap 22.7 mm | CAD (Rev E) | geometry | thermal not simulated | **PASS** | - | none |
-| V13 Rocker articulation and end stop | free within stop, hard stop beyond | free to +-3.7 deg, hard stop on the chassis underside beyond | CAD (Rev E) | rotated B-rep sweep | castor height | **PASS** | - | none |
-| V14 Structural safety factor | >= 3 (beam theory) | lowest safety factor 4.4 (motor-mount inserts); E=2000 MPa, in-layer 45 / across-layer 20 MPa, target SF 3 | CAD (Rev E) | hand calculation | printed-material properties, not FEA | **PASS** | - | none |
-| V15 Expansion envelopes free; reserved area | free; 15-25 % | 8 zones free; 10 % inside the enclosure, 25 % incl. payload plate | CAD (Rev E) | B-rep boolean + areas | none | **PASS** | - | none |
-| V16 Ground clearance | >= 13 mm | minimum 21.0 mm at motor_mount_L (castor/rocker region 77.5 mm) | CAD (Rev E) | lowest point of non-rolling parts | tyre deflection ~1 mm | **PASS** | - | none |
-| V17 Drive axes coaxial; CAD / hardware / URDF consistent | identical axes, mirror symmetry | both wheel axes on (x 0, z 32.5) in the mounts, hardware models and URDF; motors clocked shaft-down (gearbox axis +7.0 mm) on both sides | CAD (Rev E) | B-rep axes + URDF parse | none | **PASS** | - | none |
+| V01 Every part one valid closed solid | 1 solid, valid | 49 parts checked; 12 instances proven congruent with the printed design | CAD (Rev F) | B-rep | none | **PASS** | - | none |
+| V02 STL export integrity (printed parts) | watertight, 1 shell, volume +-1 % | 33 STL files re-read from disk | CAD (Rev F) | STL re-read | none | **PASS** | - | none |
+| V03 Printed parts fit a standard bed | <= 200 x 190 x 180 mm | all 33 printed designs fit; largest rocker_beam 188 x 75 x 12 mm | CAD (Rev F) | print-oriented bbox | workshop printer model unknown (IR-16) | **PASS** | - | none |
+| V04 Support-free printing | no overhang > 45 deg, bridge <= 25 mm | all parts printable without support in the stated orientation | CAD (Rev F) | mesh facets + B-rep bridges | printer bridging quality | **PASS** | - | none |
+| V05 No static interference | 0 clashes | 129 bounding-box-overlapping pairs evaluated with exact B-rep boolean; 0 clashes | CAD (Rev F) | exact B-rep boolean | envelopes of UNVERIFIED parts | **PASS** | - | none |
+| V06 Minimum clearances (incl. castor-castor >= 5 mm) | per pair | 46 clearance pairs meet their requirement | CAD (Rev F) | distToShape | castor swivel radius estimate | **PASS** | - | none |
+| V07 Tool access to every fastener | all corridors clear | 108 access corridors clear | CAD (Rev F) | tool-corridor solids | tool sizes nominal | **PASS** | - | none |
+| V08 Hole patterns vs datasheets | exact | motor 6xM3 PCD31 = MFR coordinate table (both mounts, < 0.01 mm), castor 41x41 in slot range, Pi 5 58x49, MDD10A 78.74x55.88, CM3 21x12.5, baseline 120.000 mm; 65 mating hole axes coaxial (< 0.01 mm) between plates, add-ons and brackets | CAD (Rev F) | faces measured on CAD | datasheet accuracy | **PASS** | - | none |
+| V09 Drive-train stack-up, screw engagement, ground contact | engagement 1.5-3 mm, residual 0 | set-screw margin 0.55 mm worst case, shaft engagement 11.5-12.5 mm, M3 depth 2.06-2.94 mm (limit 3), boss clearance 0.60 mm, track 247.0 mm, castor shim 3 mm (window 67-79 mm) | CAD (Rev F) | analytic on CAD | wheel hub depth UNVERIFIED | **PASS** | - | none |
+| V10 Static stability >= 15 deg + payload | >= 15 deg, payload >= 0.35 kg | m=2.89 kg, CG x=59.8 z=101.7 mm, CG at 62% of wheelbase, drive load 38% | CAD (Rev F) | mass model | masses partly estimated | **PASS** | - | none |
+| V11 Stereo FOV unobstructed, baseline 120.000 mm | clear, 120.000 | both 66x41 deg frustums clear of every robot solid; baseline 120.000 mm on one rigid datum face | CAD (Rev F) | frustum boolean | lens housing height UNVERIFIED | **PASS** | - | none |
+| V12 Pi 5 cooling path, FPC length, payload air gap | intake >= 10 mm, gap >= 15 mm | vent 649 mm2 above fan, intake gap 23.7 mm | CAD (Rev F) | geometry | thermal not simulated | **PASS** | - | none |
+| V13 Rocker articulation and end stop | free within stop, hard stop beyond | free to +-3.7 deg, hard stop on the chassis underside beyond | CAD (Rev F) | rotated B-rep sweep | castor height | **PASS** | - | none |
+| V14 Structural safety factor | >= 3 (beam / plate theory); acrylic static <= long-term stress | lowest safety factor 4.4 (motor-mount inserts); acrylic E=3200 MPa, 70 MPa tensile, static <= 5 MPa; printed PETG in-layer 45 / across-layer 20 MPa; target SF 3 | CAD (Rev F) | hand calculation | typical material properties, not FEA | **PASS** | - | none |
+| V15 Expansion envelopes free; reserved area | free; 15-25 % | 8 zones free; 9 % inside the enclosure, 24 % incl. payload plate | CAD (Rev F) | B-rep boolean + areas | none | **PASS** | - | none |
+| V16 Ground clearance | >= 13 mm | minimum 21.0 mm at motor_mount_L (castor/rocker region 77.5 mm) | CAD (Rev F) | lowest point of non-rolling parts | tyre deflection ~1 mm | **PASS** | - | none |
+| V17 Drive axes coaxial; CAD / hardware / URDF consistent | identical axes, mirror symmetry | both wheel axes on (x 0, z 32.5) in the mounts, hardware models and URDF; motors clocked shaft-down (gearbox axis +7.0 mm) on both sides | CAD (Rev F) | B-rep axes + URDF parse | none | **PASS** | - | none |
+| V18 Laser parts: 2D profile, DXF = model, acrylic-safe geometry | exact; no sharp re-entrant corners; ligament >= 2.0 mm | 16 acrylic designs: DXF read back = B-rep profile, pure 2D (volume = area x t), no sharp re-entrant corners, no merged cut-outs, ligaments >= 2.0 mm, features >= 1.8 mm | CAD (Rev F) | B-rep face + DXF read back | laser kerf / sheet stock | **PASS** | - | none |
+| V19 Fastener stack-ups over the sheet tolerance | standard length fits at +-0.5 mm | 21 joints: every screw has a standard length that works over the whole sheet tolerance band; nothing protrudes below the tapped chassis | CAD (Rev F) | stack-up per joint | actual sheet thickness (measure) | **PASS** | - | none |
 
 ## B. Purchased-hardware dimensions
 
@@ -174,38 +176,52 @@ Class: **critical** = blocks printing of a part; **critical - documented** = a p
 
 | Part | Kind | Readiness | Reason |
 |---|---|---|---|
-| `chassis_plate` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
+| `chassis_plate` | production | **READY FOR CUTTING** | 2D profile verified (V18); cast acrylic (PMMA) 6 mm; sheet thickness 6 mm nominal, joints proven for +-0.5 mm (V19) |
+| `deck_plate` | production | **READY FOR CUTTING** | 2D profile verified (V18); cast acrylic (PMMA) 3 mm; sheet thickness 3 mm nominal, joints proven for +-0.5 mm (V19) |
+| `top_cover` | production | **READY FOR CUTTING** | 2D profile verified (V18); cast acrylic (PMMA) 3 mm; sheet thickness 3 mm nominal, joints proven for +-0.5 mm (V19) |
+| `payload_plate` | production | **READY FOR CUTTING** | 2D profile verified (V18); cast acrylic (PMMA) 3 mm; sheet thickness 3 mm nominal, joints proven for +-0.5 mm (V19) |
+| `panel_front` | production | **READY FOR CUTTING** | 2D profile verified (V18); cast acrylic (PMMA) 3 mm; sheet thickness 3 mm nominal, joints proven for +-0.5 mm (V19) |
+| `panel_rear` | production | **READY FOR CUTTING** | 2D profile verified (V18); cast acrylic (PMMA) 3 mm; sheet thickness 3 mm nominal, joints proven for +-0.5 mm (V19) |
+| `panel_left` | production | **READY FOR CUTTING** | 2D profile verified (V18); cast acrylic (PMMA) 3 mm; sheet thickness 3 mm nominal, joints proven for +-0.5 mm (V19) |
+| `panel_right` | production | **READY FOR CUTTING** | 2D profile verified (V18); cast acrylic (PMMA) 3 mm; sheet thickness 3 mm nominal, joints proven for +-0.5 mm (V19) |
+| `plate_llc` | production | **READY FOR CUTTING** | 2D profile verified (V18); cast acrylic (PMMA) 3 mm; sheet thickness 3 mm nominal, joints proven for +-0.5 mm (V19) |
+| `plate_buck` | production | **READY FOR CUTTING** | 2D profile verified (V18); cast acrylic (PMMA) 3 mm; sheet thickness 3 mm nominal, joints proven for +-0.5 mm (V19) |
+| `plate_ssd` | production | **READY FOR CUTTING** | 2D profile verified (V18); cast acrylic (PMMA) 3 mm; sheet thickness 3 mm nominal, joints proven for +-0.5 mm (V19) |
+| `plate_esp32` | production | **READY FOR CUTTING** | 2D profile verified (V18); cast acrylic (PMMA) 3 mm; sheet thickness 3 mm nominal, joints proven for +-0.5 mm (V19) |
+| `plate_imu` | production | **READY FOR CUTTING** | 2D profile verified (V18); cast acrylic (PMMA) 3 mm; sheet thickness 3 mm nominal, joints proven for +-0.5 mm (V19) |
+| `uwb_adapter_plate` | production | **READY FOR CUTTING** | 2D profile verified (V18); cast acrylic (PMMA) 3 mm; sheet thickness 3 mm nominal, joints proven for +-0.5 mm (V19) |
 | `motor_mount_L` | production | **READY FOR PRINT** | critical inputs from the manufacturer drawing; release gate C1 WAIVED (owner decision 2026-12-02: whole vehicle printed directly, without fit-test coupons) - printed without a physical fit test |
 | `motor_mount_R` | production | **READY FOR PRINT** | critical inputs from the manufacturer drawing; release gate C1 WAIVED (owner decision 2026-12-02: whole vehicle printed directly, without fit-test coupons) - printed without a physical fit test |
-| `rocker_beam` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `rocker_clevis` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `deck_plate` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `enclosure_shell` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `top_cover` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `stereo_camera_bracket` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `payload_plate` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `xt60_bracket` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `battery_guide_rear` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `battery_guide_front` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `battery_end_stop` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `plate_llc` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `plate_buck` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `plate_ssd` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `plate_esp32` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `plate_imu` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `uwb_adapter_plate` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `cable_clip` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `mast_post_1` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `mast_post_2` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `mast_post_3` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `mast_post_4` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `castor_shim_1mm` | optional | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `castor_shim_2mm` | optional | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `castor_shim_3mm` | optional | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
-| `castor_shim_5mm` | optional | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V17 PASS |
+| `rocker_beam` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `rocker_clevis` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `stereo_camera_bracket` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `xt60_bracket` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `battery_guide_rear` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `battery_guide_front` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `battery_end_stop` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `cable_clip` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `pillar_1` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `pillar_2` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `pillar_3` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `pillar_4` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `mast_post_1` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `mast_post_2` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `mast_post_3` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `mast_post_4` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `payload_spacer_1` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `payload_spacer_2` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `payload_spacer_3` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `payload_spacer_4` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `corner_block_1` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `corner_block_2` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `corner_block_3` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `corner_block_4` | production | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `castor_shim_1mm` | optional | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `castor_shim_2mm` | optional | **READY FOR PRINT** | all critical inputs documented or tolerance-designed; V01-V19 PASS |
+| `castor_shim_3mm` | optional | **READY FOR CUTTING** | 2D profile verified (V18); cast acrylic (PMMA) 3 mm; sheet thickness 3 mm nominal, joints proven for +-0.5 mm (V19) |
+| `castor_shim_6mm` | optional | **READY FOR CUTTING** | 2D profile verified (V18); cast acrylic (PMMA) 6 mm; sheet thickness 6 mm nominal, joints proven for +-0.5 mm (V19) |
 | `C1_motor_face_coupon` | coupon | **READY FOR FIT TEST** | fit-test coupon |
 | `C2_castor_pattern_coupon` | coupon | **READY FOR FIT TEST** | fit-test coupon |
 | `C3_xt60_panel_coupon` | coupon | **READY FOR FIT TEST** | fit-test coupon |
-| `C4_mdd10a_standoff_coupon` | coupon | **READY FOR FIT TEST** | fit-test coupon |
 | `C5_camera_mount_coupon` | coupon | **READY FOR FIT TEST** | fit-test coupon |
 | `C6_fdm_tolerance_coupon` | coupon | **READY FOR FIT TEST** | fit-test coupon |

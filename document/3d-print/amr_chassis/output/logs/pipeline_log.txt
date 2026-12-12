@@ -1,0 +1,30 @@
+FreeCAD ['1', '1', '4', '20260928 (Git shallow)'] OUT /Users/tuenze/Documents/autonomous-mobile-robot-navigation/document/3d-print/amr_chassis/output
+parts exported 49 3.9s
+assembly + dxf 4.3s
+validation 9.4s
+reports: register, collision, mass, TF/URDF (URDF 18 links, 17 joints, root ['base_footprint'], consistent), parameters, expansion, 6 drawings
+reports 9.5s
+print batch AMR_RevF_3D_print FROZEN (already sent): identical to this build
+laser batch AMR_RevF_laser_cut FROZEN (sent 2026-12-03): every DXF identical to this build
+print submission 12.6s
+DONE 12.6s
+V01 PASS B-rep validity, one closed solid per part; repeated designs congruent | 49 parts checked; 12 instances proven congruent with the printed design
+V02 PASS STL re-read: binary, watertight, manifold, 1 shell, volume match | 33 STL files re-read from disk
+V03 PASS Printed parts fit a standard 200 x 190 x 180 mm bed (no large-format printer) | all 33 printed designs fit; largest rocker_beam 188 x 75 x 12 mm
+V04 PASS Support-free printing (overhang > 45 deg area, bridge span) | all parts printable without support in the stated orientation
+V05 PASS Static interference (printed parts, hardware bodies, packaging, rotating & service envelopes) | 129 bounding-box-overlapping pairs evaluated with exact B-rep boolean; 0 clashes
+V06 PASS Minimum clearances (rotating envelopes, enclosure, cover, cooler intake) | 46 clearance pairs meet their requirement
+V07 PASS Fastener / maintenance tool-access corridors | 108 access corridors clear
+V08 PASS Hole patterns vs. datasheets; mating holes coaxial across parts (Rev F) | motor 6xM3 PCD31 = MFR coordinate table (both mounts, < 0.01 mm), castor 41x41 in slot range, Pi 5 58x49, MDD10A 78.74x55.88, CM3 21x12.5, baseline 120.000 mm; 65 mating hole axes coaxial (< 0.01 mm) between plates, add-ons and brackets
+V09 PASS Drive-train stack-up with MFR tolerances, set screws on the D-flat, screw engagement, castor levelling | set-screw margin 0.55 mm worst case, shaft engagement 11.5-12.5 mm, M3 depth 2.06-2.94 mm (limit 3), boss clearance 0.60 mm, track 247.0 mm, castor shim 3 mm (window 67-79 mm)
+V10 PASS Mass, CG, traction, tipping, ramp, step capability | m=2.89 kg, CG x=59.8 z=101.7 mm, CG at 62% of wheelbase, drive load 38%
+V11 PASS Stereo camera FOV obstruction & window sizing | both 66x41 deg frustums clear of every robot solid; baseline 120.000 mm on one rigid datum face
+V12 PASS Pi 5 cooling path and camera FPC length | vent 649 mm2 above fan, intake gap 23.7 mm
+V13 PASS Castor rocker roll sweep (free within stop, positive stop on chassis) | free to +-3.7 deg, hard stop on the chassis underside beyond
+V14 PASS Structural hand calculations (beam / plate theory, governing load cases; not FEA) | lowest safety factor 4.4 (motor-mount inserts); acrylic E=3200 MPa, 70 MPa tensile, static <= 5 MPa; printed PETG in-layer 45 / across-layer 20 MPa; target SF 3
+V15 PASS Future-expansion envelopes free + reserved area | 8 zones free; 9 % inside the enclosure, 24 % incl. payload plate
+V16 PASS Ground clearance (non-rolling parts above the floor datum) | minimum 21.0 mm at motor_mount_L (castor/rocker region 77.5 mm)
+V17 PASS Drive-axis coaxiality and CAD / hardware-model / URDF consistency | both wheel axes on (x 0, z 32.5) in the mounts, hardware models and URDF; motors clocked shaft-down (gearbox axis +7.0 mm) on both sides
+V18 PASS Laser-cut parts: 2D profile, DXF round trip, acrylic-safe geometry, sheet fit (Rev F) | 16 acrylic designs: DXF read back = B-rep profile, pure 2D (volume = area x t), no sharp re-entrant corners, no merged cut-outs, ligaments >= 2.0 mm, features >= 1.8 mm
+V19 PASS Fastener stack-ups with +-0.5 mm acrylic tolerance (screw length, engagement, no protrusion; Rev F) | 21 joints: every screw has a standard length that works over the whole sheet tolerance band; nothing protrudes below the tapped chassis
+V20 PASS Sent packages frozen: the 3D-print and laser-cut folders are byte-identical to what was sent; every STL design unchanged | 33 STL designs and 57 sent files identical (SHA-256)
