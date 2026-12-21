@@ -1,0 +1,4519 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<sdf version="1.9">
+  <world name="indoor_world">
+    <gravity>0 0 -9.81</gravity>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <light name="sun" type="directional">
+      <pose>0 0 15 0 0 0</pose>
+      <diffuse>0.85 0.85 0.85 1</diffuse>
+      <specular>0.25 0.25 0.25 1</specular>
+      <direction>-0.4 0.3 -0.9</direction>
+    </light>
+    <light name="ceiling_light_1" type="point">
+      <pose>-5.5 0 2.35 0 0 0</pose>
+      <diffuse>0.55 0.53 0.50 1</diffuse>
+      <attenuation>
+        <range>8</range>
+        <constant>0.6</constant>
+        <linear>0.08</linear>
+        <quadratic>0.015</quadratic>
+      </attenuation>
+    </light>
+    <light name="ceiling_light_2" type="point">
+      <pose>0 0 2.35 0 0 0</pose>
+      <diffuse>0.55 0.53 0.50 1</diffuse>
+      <attenuation>
+        <range>8</range>
+        <constant>0.6</constant>
+        <linear>0.08</linear>
+        <quadratic>0.015</quadratic>
+      </attenuation>
+    </light>
+    <light name="ceiling_light_3" type="point">
+      <pose>5.5 0 2.35 0 0 0</pose>
+      <diffuse>0.55 0.53 0.50 1</diffuse>
+      <attenuation>
+        <range>8</range>
+        <constant>0.6</constant>
+        <linear>0.08</linear>
+        <quadratic>0.015</quadratic>
+      </attenuation>
+    </light>
+    <model name="building">
+      <static>true</static>
+      <link name="structure">
+        <collision name="floor_collision">
+          <pose>0.000000 0.000000 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>18.000000 14.000000 0.150000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="floor_visual">
+          <pose>0.000000 0.000000 -0.075000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>18.000000 14.000000 0.150000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.7 0.71 0.68 1</ambient>
+            <diffuse>0.7 0.71 0.68 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_0_0_visual">
+          <pose>-8.500000 -6.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_0_2_visual">
+          <pose>-8.500000 -4.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_0_4_visual">
+          <pose>-8.500000 -2.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_0_6_visual">
+          <pose>-8.500000 -0.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_0_8_visual">
+          <pose>-8.500000 1.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_0_10_visual">
+          <pose>-8.500000 3.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_0_12_visual">
+          <pose>-8.500000 5.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_1_1_visual">
+          <pose>-7.500000 -5.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_1_3_visual">
+          <pose>-7.500000 -3.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_1_5_visual">
+          <pose>-7.500000 -1.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_1_7_visual">
+          <pose>-7.500000 0.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_1_9_visual">
+          <pose>-7.500000 2.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_1_11_visual">
+          <pose>-7.500000 4.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_1_13_visual">
+          <pose>-7.500000 6.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_2_0_visual">
+          <pose>-6.500000 -6.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_2_2_visual">
+          <pose>-6.500000 -4.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_2_4_visual">
+          <pose>-6.500000 -2.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_2_6_visual">
+          <pose>-6.500000 -0.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_2_8_visual">
+          <pose>-6.500000 1.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_2_10_visual">
+          <pose>-6.500000 3.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_2_12_visual">
+          <pose>-6.500000 5.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_3_1_visual">
+          <pose>-5.500000 -5.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_3_3_visual">
+          <pose>-5.500000 -3.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_3_5_visual">
+          <pose>-5.500000 -1.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_3_7_visual">
+          <pose>-5.500000 0.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_3_9_visual">
+          <pose>-5.500000 2.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_3_11_visual">
+          <pose>-5.500000 4.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_3_13_visual">
+          <pose>-5.500000 6.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_4_0_visual">
+          <pose>-4.500000 -6.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_4_2_visual">
+          <pose>-4.500000 -4.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_4_4_visual">
+          <pose>-4.500000 -2.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_4_6_visual">
+          <pose>-4.500000 -0.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_4_8_visual">
+          <pose>-4.500000 1.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_4_10_visual">
+          <pose>-4.500000 3.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_4_12_visual">
+          <pose>-4.500000 5.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_5_1_visual">
+          <pose>-3.500000 -5.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_5_3_visual">
+          <pose>-3.500000 -3.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_5_5_visual">
+          <pose>-3.500000 -1.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_5_7_visual">
+          <pose>-3.500000 0.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_5_9_visual">
+          <pose>-3.500000 2.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_5_11_visual">
+          <pose>-3.500000 4.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_5_13_visual">
+          <pose>-3.500000 6.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_6_0_visual">
+          <pose>-2.500000 -6.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_6_2_visual">
+          <pose>-2.500000 -4.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_6_4_visual">
+          <pose>-2.500000 -2.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_6_6_visual">
+          <pose>-2.500000 -0.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_6_8_visual">
+          <pose>-2.500000 1.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_6_10_visual">
+          <pose>-2.500000 3.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_6_12_visual">
+          <pose>-2.500000 5.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_7_1_visual">
+          <pose>-1.500000 -5.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_7_3_visual">
+          <pose>-1.500000 -3.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_7_5_visual">
+          <pose>-1.500000 -1.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_7_7_visual">
+          <pose>-1.500000 0.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_7_9_visual">
+          <pose>-1.500000 2.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_7_11_visual">
+          <pose>-1.500000 4.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_7_13_visual">
+          <pose>-1.500000 6.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_8_0_visual">
+          <pose>-0.500000 -6.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_8_2_visual">
+          <pose>-0.500000 -4.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_8_4_visual">
+          <pose>-0.500000 -2.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_8_6_visual">
+          <pose>-0.500000 -0.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_8_8_visual">
+          <pose>-0.500000 1.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_8_10_visual">
+          <pose>-0.500000 3.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_8_12_visual">
+          <pose>-0.500000 5.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_9_1_visual">
+          <pose>0.500000 -5.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_9_3_visual">
+          <pose>0.500000 -3.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_9_5_visual">
+          <pose>0.500000 -1.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_9_7_visual">
+          <pose>0.500000 0.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_9_9_visual">
+          <pose>0.500000 2.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_9_11_visual">
+          <pose>0.500000 4.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_9_13_visual">
+          <pose>0.500000 6.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_10_0_visual">
+          <pose>1.500000 -6.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_10_2_visual">
+          <pose>1.500000 -4.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_10_4_visual">
+          <pose>1.500000 -2.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_10_6_visual">
+          <pose>1.500000 -0.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_10_8_visual">
+          <pose>1.500000 1.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_10_10_visual">
+          <pose>1.500000 3.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_10_12_visual">
+          <pose>1.500000 5.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_11_1_visual">
+          <pose>2.500000 -5.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_11_3_visual">
+          <pose>2.500000 -3.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_11_5_visual">
+          <pose>2.500000 -1.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_11_7_visual">
+          <pose>2.500000 0.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_11_9_visual">
+          <pose>2.500000 2.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_11_11_visual">
+          <pose>2.500000 4.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_11_13_visual">
+          <pose>2.500000 6.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_12_0_visual">
+          <pose>3.500000 -6.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_12_2_visual">
+          <pose>3.500000 -4.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_12_4_visual">
+          <pose>3.500000 -2.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_12_6_visual">
+          <pose>3.500000 -0.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_12_8_visual">
+          <pose>3.500000 1.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_12_10_visual">
+          <pose>3.500000 3.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_12_12_visual">
+          <pose>3.500000 5.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_13_1_visual">
+          <pose>4.500000 -5.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_13_3_visual">
+          <pose>4.500000 -3.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_13_5_visual">
+          <pose>4.500000 -1.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_13_7_visual">
+          <pose>4.500000 0.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_13_9_visual">
+          <pose>4.500000 2.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_13_11_visual">
+          <pose>4.500000 4.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_13_13_visual">
+          <pose>4.500000 6.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_14_0_visual">
+          <pose>5.500000 -6.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_14_2_visual">
+          <pose>5.500000 -4.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_14_4_visual">
+          <pose>5.500000 -2.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_14_6_visual">
+          <pose>5.500000 -0.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_14_8_visual">
+          <pose>5.500000 1.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_14_10_visual">
+          <pose>5.500000 3.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_14_12_visual">
+          <pose>5.500000 5.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_15_1_visual">
+          <pose>6.500000 -5.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_15_3_visual">
+          <pose>6.500000 -3.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_15_5_visual">
+          <pose>6.500000 -1.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_15_7_visual">
+          <pose>6.500000 0.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_15_9_visual">
+          <pose>6.500000 2.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_15_11_visual">
+          <pose>6.500000 4.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_15_13_visual">
+          <pose>6.500000 6.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_16_0_visual">
+          <pose>7.500000 -6.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_16_2_visual">
+          <pose>7.500000 -4.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_16_4_visual">
+          <pose>7.500000 -2.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_16_6_visual">
+          <pose>7.500000 -0.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_16_8_visual">
+          <pose>7.500000 1.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_16_10_visual">
+          <pose>7.500000 3.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_16_12_visual">
+          <pose>7.500000 5.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_17_1_visual">
+          <pose>8.500000 -5.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_17_3_visual">
+          <pose>8.500000 -3.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_17_5_visual">
+          <pose>8.500000 -1.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_17_7_visual">
+          <pose>8.500000 0.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_17_9_visual">
+          <pose>8.500000 2.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_17_11_visual">
+          <pose>8.500000 4.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <visual name="tile_17_13_visual">
+          <pose>8.500000 6.500000 0.001000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.980000 0.980000 0.002000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.74 0.74 0.72 1</ambient>
+            <diffuse>0.74 0.74 0.72 1</diffuse>
+          </material>
+        </visual>
+        <collision name="outer_west_collision">
+          <pose>-8.925000 0.000000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.150000 14.000000 2.500000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="outer_west_visual">
+          <pose>-8.925000 0.000000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.150000 14.000000 2.500000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <collision name="outer_east_collision">
+          <pose>8.925000 0.000000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.150000 14.000000 2.500000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="outer_east_visual">
+          <pose>8.925000 0.000000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.150000 14.000000 2.500000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <collision name="outer_north_collision">
+          <pose>0.000000 6.925000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>17.850000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="outer_north_visual">
+          <pose>0.000000 6.925000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>17.850000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <collision name="outer_south_collision">
+          <pose>0.000000 -6.925000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>17.850000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="outer_south_visual">
+          <pose>0.000000 -6.925000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>17.850000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <collision name="north_wall_0_collision">
+          <pose>-7.975000 1.200000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.750000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="north_wall_0_visual">
+          <pose>-7.975000 1.200000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.750000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <collision name="north_lintel_0_collision">
+          <pose>-6.750000 1.200000 2.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.700000 0.150000 0.400000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="north_lintel_0_visual">
+          <pose>-6.750000 1.200000 2.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.700000 0.150000 0.400000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <visual name="north_jamb_0_-1_visual">
+          <pose>-7.125000 1.110000 1.050000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.045000 0.014000 2.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="north_jamb_0_1_visual">
+          <pose>-6.375000 1.110000 1.050000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.045000 0.014000 2.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <collision name="north_wall_1_collision">
+          <pose>-4.525000 1.200000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.750000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="north_wall_1_visual">
+          <pose>-4.525000 1.200000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.750000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <collision name="north_lintel_1_collision">
+          <pose>-2.250000 1.200000 2.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.800000 0.150000 0.400000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="north_lintel_1_visual">
+          <pose>-2.250000 1.200000 2.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.800000 0.150000 0.400000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <visual name="north_jamb_1_-1_visual">
+          <pose>-2.675000 1.110000 1.050000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.045000 0.014000 2.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.85 0.53 0.2 1</ambient>
+            <diffuse>0.85 0.53 0.2 1</diffuse>
+          </material>
+        </visual>
+        <visual name="north_jamb_1_1_visual">
+          <pose>-1.825000 1.110000 1.050000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.045000 0.014000 2.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.85 0.53 0.2 1</ambient>
+            <diffuse>0.85 0.53 0.2 1</diffuse>
+          </material>
+        </visual>
+        <collision name="north_wall_2_collision">
+          <pose>-0.025000 1.200000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.650000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="north_wall_2_visual">
+          <pose>-0.025000 1.200000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.650000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <collision name="north_lintel_2_collision">
+          <pose>2.250000 1.200000 2.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.900000 0.150000 0.400000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="north_lintel_2_visual">
+          <pose>2.250000 1.200000 2.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.900000 0.150000 0.400000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <visual name="north_jamb_2_-1_visual">
+          <pose>1.775000 1.110000 1.050000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.045000 0.014000 2.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="north_jamb_2_1_visual">
+          <pose>2.725000 1.110000 1.050000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.045000 0.014000 2.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <collision name="north_wall_3_collision">
+          <pose>4.462500 1.200000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.525000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="north_wall_3_visual">
+          <pose>4.462500 1.200000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.525000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <collision name="north_lintel_3_collision">
+          <pose>6.750000 1.200000 2.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.050000 0.150000 0.400000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="north_lintel_3_visual">
+          <pose>6.750000 1.200000 2.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.050000 0.150000 0.400000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <visual name="north_jamb_3_-1_visual">
+          <pose>6.200000 1.110000 1.050000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.045000 0.014000 2.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.85 0.53 0.2 1</ambient>
+            <diffuse>0.85 0.53 0.2 1</diffuse>
+          </material>
+        </visual>
+        <visual name="north_jamb_3_1_visual">
+          <pose>7.300000 1.110000 1.050000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.045000 0.014000 2.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.85 0.53 0.2 1</ambient>
+            <diffuse>0.85 0.53 0.2 1</diffuse>
+          </material>
+        </visual>
+        <collision name="north_end_wall_collision">
+          <pose>8.062500 1.200000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.575000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="north_end_wall_visual">
+          <pose>8.062500 1.200000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.575000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <collision name="south_wall_0_collision">
+          <pose>-7.987500 -1.200000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.725000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="south_wall_0_visual">
+          <pose>-7.987500 -1.200000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.725000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <collision name="south_lintel_0_collision">
+          <pose>-6.750000 -1.200000 2.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.750000 0.150000 0.400000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="south_lintel_0_visual">
+          <pose>-6.750000 -1.200000 2.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.750000 0.150000 0.400000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <visual name="south_jamb_0_-1_visual">
+          <pose>-7.150000 -1.110000 1.050000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.045000 0.014000 2.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="south_jamb_0_1_visual">
+          <pose>-6.350000 -1.110000 1.050000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.045000 0.014000 2.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <collision name="south_wall_1_collision">
+          <pose>-4.525000 -1.200000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.700000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="south_wall_1_visual">
+          <pose>-4.525000 -1.200000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.700000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <collision name="south_lintel_1_collision">
+          <pose>-2.250000 -1.200000 2.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.850000 0.150000 0.400000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="south_lintel_1_visual">
+          <pose>-2.250000 -1.200000 2.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.850000 0.150000 0.400000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <visual name="south_jamb_1_-1_visual">
+          <pose>-2.700000 -1.110000 1.050000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.045000 0.014000 2.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.85 0.53 0.2 1</ambient>
+            <diffuse>0.85 0.53 0.2 1</diffuse>
+          </material>
+        </visual>
+        <visual name="south_jamb_1_1_visual">
+          <pose>-1.800000 -1.110000 1.050000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.045000 0.014000 2.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.85 0.53 0.2 1</ambient>
+            <diffuse>0.85 0.53 0.2 1</diffuse>
+          </material>
+        </visual>
+        <collision name="south_wall_2_collision">
+          <pose>-0.025000 -1.200000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.600000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="south_wall_2_visual">
+          <pose>-0.025000 -1.200000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.600000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <collision name="south_lintel_2_collision">
+          <pose>2.250000 -1.200000 2.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.950000 0.150000 0.400000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="south_lintel_2_visual">
+          <pose>2.250000 -1.200000 2.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.950000 0.150000 0.400000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <visual name="south_jamb_2_-1_visual">
+          <pose>1.750000 -1.110000 1.050000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.045000 0.014000 2.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="south_jamb_2_1_visual">
+          <pose>2.750000 -1.110000 1.050000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.045000 0.014000 2.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <collision name="south_wall_3_collision">
+          <pose>4.462500 -1.200000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.475000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="south_wall_3_visual">
+          <pose>4.462500 -1.200000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.475000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <collision name="south_lintel_3_collision">
+          <pose>6.750000 -1.200000 2.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.100000 0.150000 0.400000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="south_lintel_3_visual">
+          <pose>6.750000 -1.200000 2.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.100000 0.150000 0.400000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <visual name="south_jamb_3_-1_visual">
+          <pose>6.175000 -1.110000 1.050000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.045000 0.014000 2.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.85 0.53 0.2 1</ambient>
+            <diffuse>0.85 0.53 0.2 1</diffuse>
+          </material>
+        </visual>
+        <visual name="south_jamb_3_1_visual">
+          <pose>7.325000 -1.110000 1.050000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.045000 0.014000 2.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.85 0.53 0.2 1</ambient>
+            <diffuse>0.85 0.53 0.2 1</diffuse>
+          </material>
+        </visual>
+        <collision name="south_end_wall_collision">
+          <pose>8.075000 -1.200000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.550000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="south_end_wall_visual">
+          <pose>8.075000 -1.200000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.550000 0.150000 2.500000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <collision name="partition_n_0_collision">
+          <pose>-4.500000 4.050000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.150000 5.700000 2.500000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="partition_n_0_visual">
+          <pose>-4.500000 4.050000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.150000 5.700000 2.500000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <collision name="partition_s_0_collision">
+          <pose>-4.500000 -4.050000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.150000 5.700000 2.500000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="partition_s_0_visual">
+          <pose>-4.500000 -4.050000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.150000 5.700000 2.500000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <collision name="partition_n_1_collision">
+          <pose>0.000000 4.050000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.150000 5.700000 2.500000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="partition_n_1_visual">
+          <pose>0.000000 4.050000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.150000 5.700000 2.500000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <collision name="partition_s_1_collision">
+          <pose>0.000000 -4.050000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.150000 5.700000 2.500000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="partition_s_1_visual">
+          <pose>0.000000 -4.050000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.150000 5.700000 2.500000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <collision name="partition_n_2_collision">
+          <pose>4.500000 4.050000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.150000 5.700000 2.500000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="partition_n_2_visual">
+          <pose>4.500000 4.050000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.150000 5.700000 2.500000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <collision name="partition_s_2_collision">
+          <pose>4.500000 -4.050000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.150000 5.700000 2.500000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="partition_s_2_visual">
+          <pose>4.500000 -4.050000 1.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.150000 5.700000 2.500000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_0_0_0_visual">
+          <pose>-5.745000 1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_0_0_2_visual">
+          <pose>-5.565000 1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_0_0_4_visual">
+          <pose>-5.385000 1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_0_1_1_visual">
+          <pose>-5.655000 1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_0_1_3_visual">
+          <pose>-5.475000 1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_0_1_5_visual">
+          <pose>-5.295000 1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_0_2_0_visual">
+          <pose>-5.745000 1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_0_2_2_visual">
+          <pose>-5.565000 1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_0_2_4_visual">
+          <pose>-5.385000 1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_0_3_1_visual">
+          <pose>-5.655000 1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_0_3_3_visual">
+          <pose>-5.475000 1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_0_3_5_visual">
+          <pose>-5.295000 1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_1_0_0_visual">
+          <pose>-1.245000 1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_1_0_2_visual">
+          <pose>-1.065000 1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_1_0_4_visual">
+          <pose>-0.885000 1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_1_1_1_visual">
+          <pose>-1.155000 1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_1_1_3_visual">
+          <pose>-0.975000 1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_1_1_5_visual">
+          <pose>-0.795000 1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_1_2_0_visual">
+          <pose>-1.245000 1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_1_2_2_visual">
+          <pose>-1.065000 1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_1_2_4_visual">
+          <pose>-0.885000 1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_1_3_1_visual">
+          <pose>-1.155000 1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_1_3_3_visual">
+          <pose>-0.975000 1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_1_3_5_visual">
+          <pose>-0.795000 1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_2_0_0_visual">
+          <pose>3.255000 1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_2_0_2_visual">
+          <pose>3.435000 1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_2_0_4_visual">
+          <pose>3.615000 1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_2_1_1_visual">
+          <pose>3.345000 1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_2_1_3_visual">
+          <pose>3.525000 1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_2_1_5_visual">
+          <pose>3.705000 1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_2_2_0_visual">
+          <pose>3.255000 1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_2_2_2_visual">
+          <pose>3.435000 1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_2_2_4_visual">
+          <pose>3.615000 1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_2_3_1_visual">
+          <pose>3.345000 1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_2_3_3_visual">
+          <pose>3.525000 1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_2_3_5_visual">
+          <pose>3.705000 1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_3_0_0_visual">
+          <pose>5.295000 1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_3_0_2_visual">
+          <pose>5.475000 1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_3_0_4_visual">
+          <pose>5.655000 1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_3_1_1_visual">
+          <pose>5.385000 1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_3_1_3_visual">
+          <pose>5.565000 1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_3_1_5_visual">
+          <pose>5.745000 1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_3_2_0_visual">
+          <pose>5.295000 1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_3_2_2_visual">
+          <pose>5.475000 1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_3_2_4_visual">
+          <pose>5.655000 1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_3_3_1_visual">
+          <pose>5.385000 1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_3_3_3_visual">
+          <pose>5.565000 1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_north_3_3_5_visual">
+          <pose>5.745000 1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_0_0_0_visual">
+          <pose>-5.745000 -1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_0_0_2_visual">
+          <pose>-5.565000 -1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_0_0_4_visual">
+          <pose>-5.385000 -1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_0_1_1_visual">
+          <pose>-5.655000 -1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_0_1_3_visual">
+          <pose>-5.475000 -1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_0_1_5_visual">
+          <pose>-5.295000 -1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_0_2_0_visual">
+          <pose>-5.745000 -1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_0_2_2_visual">
+          <pose>-5.565000 -1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_0_2_4_visual">
+          <pose>-5.385000 -1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_0_3_1_visual">
+          <pose>-5.655000 -1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_0_3_3_visual">
+          <pose>-5.475000 -1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_0_3_5_visual">
+          <pose>-5.295000 -1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_1_0_0_visual">
+          <pose>-1.245000 -1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_1_0_2_visual">
+          <pose>-1.065000 -1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_1_0_4_visual">
+          <pose>-0.885000 -1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_1_1_1_visual">
+          <pose>-1.155000 -1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_1_1_3_visual">
+          <pose>-0.975000 -1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_1_1_5_visual">
+          <pose>-0.795000 -1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_1_2_0_visual">
+          <pose>-1.245000 -1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_1_2_2_visual">
+          <pose>-1.065000 -1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_1_2_4_visual">
+          <pose>-0.885000 -1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_1_3_1_visual">
+          <pose>-1.155000 -1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_1_3_3_visual">
+          <pose>-0.975000 -1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_1_3_5_visual">
+          <pose>-0.795000 -1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_2_0_0_visual">
+          <pose>3.255000 -1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_2_0_2_visual">
+          <pose>3.435000 -1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_2_0_4_visual">
+          <pose>3.615000 -1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_2_1_1_visual">
+          <pose>3.345000 -1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_2_1_3_visual">
+          <pose>3.525000 -1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_2_1_5_visual">
+          <pose>3.705000 -1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_2_2_0_visual">
+          <pose>3.255000 -1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_2_2_2_visual">
+          <pose>3.435000 -1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_2_2_4_visual">
+          <pose>3.615000 -1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_2_3_1_visual">
+          <pose>3.345000 -1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_2_3_3_visual">
+          <pose>3.525000 -1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_2_3_5_visual">
+          <pose>3.705000 -1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_3_0_0_visual">
+          <pose>5.295000 -1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_3_0_2_visual">
+          <pose>5.475000 -1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_3_0_4_visual">
+          <pose>5.655000 -1.117000 1.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_3_1_1_visual">
+          <pose>5.385000 -1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_3_1_3_visual">
+          <pose>5.565000 -1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_3_1_5_visual">
+          <pose>5.745000 -1.117000 1.105000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_3_2_0_visual">
+          <pose>5.295000 -1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_3_2_2_visual">
+          <pose>5.475000 -1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_3_2_4_visual">
+          <pose>5.655000 -1.117000 1.210000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_3_3_1_visual">
+          <pose>5.385000 -1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_3_3_3_visual">
+          <pose>5.565000 -1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="panel_south_3_3_5_visual">
+          <pose>5.745000 -1.117000 1.315000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.086000 0.008000 0.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <visual name="baseboard_north_0_visual">
+          <pose>-5.000000 1.200000 0.120000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 0.160000 0.060000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.34 0.2 0.12 1</ambient>
+            <diffuse>0.34 0.2 0.12 1</diffuse>
+          </material>
+        </visual>
+        <visual name="baseboard_north_1_visual">
+          <pose>-0.500000 1.200000 0.120000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 0.160000 0.060000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.34 0.2 0.12 1</ambient>
+            <diffuse>0.34 0.2 0.12 1</diffuse>
+          </material>
+        </visual>
+        <visual name="baseboard_north_2_visual">
+          <pose>4.000000 1.200000 0.120000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 0.160000 0.060000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.34 0.2 0.12 1</ambient>
+            <diffuse>0.34 0.2 0.12 1</diffuse>
+          </material>
+        </visual>
+        <visual name="baseboard_south_0_visual">
+          <pose>-5.000000 -1.200000 0.120000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 0.160000 0.060000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.34 0.2 0.12 1</ambient>
+            <diffuse>0.34 0.2 0.12 1</diffuse>
+          </material>
+        </visual>
+        <visual name="baseboard_south_1_visual">
+          <pose>-0.500000 -1.200000 0.120000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 0.160000 0.060000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.34 0.2 0.12 1</ambient>
+            <diffuse>0.34 0.2 0.12 1</diffuse>
+          </material>
+        </visual>
+        <visual name="baseboard_south_2_visual">
+          <pose>4.000000 -1.200000 0.120000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 0.160000 0.060000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.34 0.2 0.12 1</ambient>
+            <diffuse>0.34 0.2 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="bed">
+      <static>true</static>
+      <link name="body">
+        <collision name="bed_0_collision">
+          <pose>-7.200000 4.700000 0.280000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>2.150000 1.350000 0.560000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="bed_0_visual">
+          <pose>-7.200000 4.700000 0.280000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>2.150000 1.350000 0.560000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.87 0.82 0.73 1</ambient>
+            <diffuse>0.87 0.82 0.73 1</diffuse>
+          </material>
+        </visual>
+        <collision name="bed_1_collision">
+          <pose>-8.080000 4.700000 0.640000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.180000 1.350000 0.730000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="bed_1_visual">
+          <pose>-8.080000 4.700000 0.640000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.180000 1.350000 0.730000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.48 0.3 0.18 1</ambient>
+            <diffuse>0.48 0.3 0.18 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="bedside_table">
+      <static>true</static>
+      <link name="body">
+        <collision name="bedside_table_0_collision">
+          <pose>-5.420000 5.350000 0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.550000 0.550000 0.600000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="bedside_table_0_visual">
+          <pose>-5.420000 5.350000 0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.550000 0.550000 0.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.48 0.3 0.18 1</ambient>
+            <diffuse>0.48 0.3 0.18 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="desk">
+      <static>true</static>
+      <link name="body">
+        <collision name="desk_0_collision">
+          <pose>-2.400000 4.750000 0.730000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.450000 0.700000 0.090000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="desk_0_visual">
+          <pose>-2.400000 4.750000 0.730000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.450000 0.700000 0.090000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.48 0.3 0.18 1</ambient>
+            <diffuse>0.48 0.3 0.18 1</diffuse>
+          </material>
+        </visual>
+        <collision name="desk_1_collision">
+          <pose>-2.950000 4.750000 0.370000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.090000 0.650000 0.730000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="desk_1_visual">
+          <pose>-2.950000 4.750000 0.370000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.090000 0.650000 0.730000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.27 0.31 0.35 1</ambient>
+            <diffuse>0.27 0.31 0.35 1</diffuse>
+          </material>
+        </visual>
+        <collision name="desk_2_collision">
+          <pose>-1.850000 4.750000 0.370000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.090000 0.650000 0.730000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="desk_2_visual">
+          <pose>-1.850000 4.750000 0.370000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.090000 0.650000 0.730000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.27 0.31 0.35 1</ambient>
+            <diffuse>0.27 0.31 0.35 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="study_chair">
+      <static>true</static>
+      <link name="body">
+        <collision name="study_chair_0_collision">
+          <pose>-2.400000 3.550000 0.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.460000 0.460000 0.500000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="study_chair_0_visual">
+          <pose>-2.400000 3.550000 0.250000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.460000 0.460000 0.500000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <collision name="study_chair_1_collision">
+          <pose>-2.400000 3.750000 0.700000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.460000 0.100000 0.750000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="study_chair_1_visual">
+          <pose>-2.400000 3.750000 0.700000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.460000 0.100000 0.750000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="bookshelf">
+      <static>true</static>
+      <link name="body">
+        <collision name="bookshelf_0_collision">
+          <pose>-0.550000 5.800000 0.900000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.480000 0.700000 1.800000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="bookshelf_0_visual">
+          <pose>-0.550000 5.800000 0.900000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.480000 0.700000 1.800000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.34 0.2 0.12 1</ambient>
+            <diffuse>0.34 0.2 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sofa">
+      <static>true</static>
+      <link name="body">
+        <collision name="sofa_0_collision">
+          <pose>3.100000 5.500000 0.340000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>2.000000 0.770000 0.680000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="sofa_0_visual">
+          <pose>3.100000 5.500000 0.340000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>2.000000 0.770000 0.680000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+        <collision name="sofa_1_collision">
+          <pose>3.100000 5.900000 0.690000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>2.000000 0.180000 0.780000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="sofa_1_visual">
+          <pose>3.100000 5.900000 0.690000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>2.000000 0.180000 0.780000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="coffee_table">
+      <static>true</static>
+      <link name="body">
+        <collision name="coffee_table_0_collision">
+          <pose>2.350000 3.650000 0.240000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.100000 0.650000 0.480000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="coffee_table_0_visual">
+          <pose>2.350000 3.650000 0.240000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.100000 0.650000 0.480000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.48 0.3 0.18 1</ambient>
+            <diffuse>0.48 0.3 0.18 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="conference_table">
+      <static>true</static>
+      <link name="body">
+        <collision name="conference_table_0_collision">
+          <pose>6.700000 4.900000 0.380000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.650000 1.150000 0.760000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="conference_table_0_visual">
+          <pose>6.700000 4.900000 0.380000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.650000 1.150000 0.760000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.48 0.3 0.18 1</ambient>
+            <diffuse>0.48 0.3 0.18 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="meeting_chair_0">
+      <static>true</static>
+      <link name="body">
+        <collision name="meeting_chair_0_0_collision">
+          <pose>5.600000 4.900000 0.320000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.480000 0.480000 0.640000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="meeting_chair_0_0_visual">
+          <pose>5.600000 4.900000 0.320000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.480000 0.480000 0.640000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.27 0.31 0.35 1</ambient>
+            <diffuse>0.27 0.31 0.35 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="meeting_chair_1">
+      <static>true</static>
+      <link name="body">
+        <collision name="meeting_chair_1_0_collision">
+          <pose>7.800000 4.900000 0.320000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.480000 0.480000 0.640000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="meeting_chair_1_0_visual">
+          <pose>7.800000 4.900000 0.320000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.480000 0.480000 0.640000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.27 0.31 0.35 1</ambient>
+            <diffuse>0.27 0.31 0.35 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="meeting_chair_2">
+      <static>true</static>
+      <link name="body">
+        <collision name="meeting_chair_2_0_collision">
+          <pose>6.700000 3.900000 0.320000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.480000 0.480000 0.640000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="meeting_chair_2_0_visual">
+          <pose>6.700000 3.900000 0.320000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.480000 0.480000 0.640000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.27 0.31 0.35 1</ambient>
+            <diffuse>0.27 0.31 0.35 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="kitchen_counter">
+      <static>true</static>
+      <link name="body">
+        <collision name="kitchen_counter_0_collision">
+          <pose>-7.600000 -5.900000 0.450000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>2.000000 0.600000 0.900000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="kitchen_counter_0_visual">
+          <pose>-7.600000 -5.900000 0.450000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>2.000000 0.600000 0.900000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.87 0.82 0.73 1</ambient>
+            <diffuse>0.87 0.82 0.73 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="kitchen_island">
+      <static>true</static>
+      <link name="body">
+        <collision name="kitchen_island_0_collision">
+          <pose>-6.150000 -3.750000 0.430000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.250000 0.700000 0.860000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="kitchen_island_0_visual">
+          <pose>-6.150000 -3.750000 0.430000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.250000 0.700000 0.860000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.48 0.3 0.18 1</ambient>
+            <diffuse>0.48 0.3 0.18 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="sink_counter">
+      <static>true</static>
+      <link name="body">
+        <collision name="sink_counter_0_collision">
+          <pose>-3.600000 -5.800000 0.420000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.450000 0.620000 0.840000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="sink_counter_0_visual">
+          <pose>-3.600000 -5.800000 0.420000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.450000 0.620000 0.840000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.93 0.93 0.9 1</ambient>
+            <diffuse>0.93 0.93 0.9 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="toilet">
+      <static>true</static>
+      <link name="body">
+        <collision name="toilet_0_collision">
+          <pose>-1.250000 -5.450000 0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.550000 0.680000 0.600000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="toilet_0_visual">
+          <pose>-1.250000 -5.450000 0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.550000 0.680000 0.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.93 0.93 0.9 1</ambient>
+            <diffuse>0.93 0.93 0.9 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="turning_partition">
+      <static>true</static>
+      <link name="body">
+        <collision name="turning_partition_0_collision">
+          <pose>-3.350000 -3.400000 0.550000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.700000 0.120000 1.100000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="turning_partition_0_visual">
+          <pose>-3.350000 -3.400000 0.550000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.700000 0.120000 1.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+        <collision name="turning_partition_1_collision">
+          <pose>-2.500000 -4.000000 0.550000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.120000 1.250000 1.100000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="turning_partition_1_visual">
+          <pose>-2.500000 -4.000000 0.550000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.120000 1.250000 1.100000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.76 0.79 0.83 1</ambient>
+            <diffuse>0.76 0.79 0.83 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="dining_table">
+      <static>true</static>
+      <link name="body">
+        <collision name="dining_table_0_collision">
+          <pose>2.100000 -4.500000 0.380000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.600000 1.000000 0.760000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="dining_table_0_visual">
+          <pose>2.100000 -4.500000 0.380000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.600000 1.000000 0.760000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.48 0.3 0.18 1</ambient>
+            <diffuse>0.48 0.3 0.18 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="dining_chair_0">
+      <static>true</static>
+      <link name="body">
+        <collision name="dining_chair_0_0_collision">
+          <pose>2.100000 -3.550000 0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.460000 0.460000 0.600000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="dining_chair_0_0_visual">
+          <pose>2.100000 -3.550000 0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.460000 0.460000 0.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.27 0.31 0.35 1</ambient>
+            <diffuse>0.27 0.31 0.35 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="dining_chair_1">
+      <static>true</static>
+      <link name="body">
+        <collision name="dining_chair_1_0_collision">
+          <pose>2.100000 -5.450000 0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.460000 0.460000 0.600000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="dining_chair_1_0_visual">
+          <pose>2.100000 -5.450000 0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.460000 0.460000 0.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.27 0.31 0.35 1</ambient>
+            <diffuse>0.27 0.31 0.35 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="dining_chair_2">
+      <static>true</static>
+      <link name="body">
+        <collision name="dining_chair_2_0_collision">
+          <pose>0.900000 -4.500000 0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.460000 0.460000 0.600000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="dining_chair_2_0_visual">
+          <pose>0.900000 -4.500000 0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.460000 0.460000 0.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.27 0.31 0.35 1</ambient>
+            <diffuse>0.27 0.31 0.35 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="dining_chair_3">
+      <static>true</static>
+      <link name="body">
+        <collision name="dining_chair_3_0_collision">
+          <pose>3.300000 -4.500000 0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.460000 0.460000 0.600000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="dining_chair_3_0_visual">
+          <pose>3.300000 -4.500000 0.300000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.460000 0.460000 0.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.27 0.31 0.35 1</ambient>
+            <diffuse>0.27 0.31 0.35 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="corridor_box_A">
+      <static>true</static>
+      <link name="body">
+        <collision name="corridor_box_A_0_collision">
+          <pose>-2.400000 0.720000 0.270000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.600000 0.500000 0.540000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="corridor_box_A_0_visual">
+          <pose>-2.400000 0.720000 0.270000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.600000 0.500000 0.540000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.85 0.53 0.2 1</ambient>
+            <diffuse>0.85 0.53 0.2 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="corridor_box_B">
+      <static>true</static>
+      <link name="body">
+        <collision name="corridor_box_B_0_collision">
+          <pose>3.100000 -0.740000 0.360000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.550000 0.460000 0.720000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="corridor_box_B_0_visual">
+          <pose>3.100000 -0.740000 0.360000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.550000 0.460000 0.720000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.17 0.42 0.7 1</ambient>
+            <diffuse>0.17 0.42 0.7 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="ramp_station">
+      <static>true</static>
+      <link name="body">
+        <collision name="incline_collision">
+          <pose>5.650000 -4.700000 0.042500 0.000000 -0.085505 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.400000 1.200000 0.035000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="incline_visual">
+          <pose>5.650000 -4.700000 0.042500 0.000000 -0.085505 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.400000 1.200000 0.035000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.42 0.48 0.53 1</ambient>
+            <diffuse>0.42 0.48 0.53 1</diffuse>
+          </material>
+        </visual>
+        <collision name="landing_collision">
+          <pose>7.275000 -4.700000 0.060000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.850000 1.200000 0.120000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="landing_visual">
+          <pose>7.275000 -4.700000 0.060000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>1.850000 1.200000 0.120000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.42 0.48 0.53 1</ambient>
+            <diffuse>0.42 0.48 0.53 1</diffuse>
+          </material>
+        </visual>
+        <visual name="ramp_marker_0_visual">
+          <pose>5.080000 -4.700000 0.012143 0.000000 -0.085505 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.035000 1.150000 0.003000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.79 0.21 1</ambient>
+            <diffuse>0.95 0.79 0.21 1</diffuse>
+          </material>
+        </visual>
+        <visual name="ramp_marker_1_visual">
+          <pose>5.300000 -4.700000 0.031000 0.000000 -0.085505 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.035000 1.150000 0.003000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.79 0.21 1</ambient>
+            <diffuse>0.95 0.79 0.21 1</diffuse>
+          </material>
+        </visual>
+        <visual name="ramp_marker_2_visual">
+          <pose>5.520000 -4.700000 0.049857 0.000000 -0.085505 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.035000 1.150000 0.003000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.79 0.21 1</ambient>
+            <diffuse>0.95 0.79 0.21 1</diffuse>
+          </material>
+        </visual>
+        <visual name="ramp_marker_3_visual">
+          <pose>5.740000 -4.700000 0.068714 0.000000 -0.085505 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.035000 1.150000 0.003000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.79 0.21 1</ambient>
+            <diffuse>0.95 0.79 0.21 1</diffuse>
+          </material>
+        </visual>
+        <visual name="ramp_marker_4_visual">
+          <pose>5.960000 -4.700000 0.087571 0.000000 -0.085505 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.035000 1.150000 0.003000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.79 0.21 1</ambient>
+            <diffuse>0.95 0.79 0.21 1</diffuse>
+          </material>
+        </visual>
+        <visual name="ramp_marker_5_visual">
+          <pose>6.180000 -4.700000 0.106429 0.000000 -0.085505 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.035000 1.150000 0.003000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.79 0.21 1</ambient>
+            <diffuse>0.95 0.79 0.21 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="depth_target">
+      <static>true</static>
+      <link name="body">
+        <collision name="white_target_collision">
+          <pose>-7.950000 3.400000 1.050000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.020000 0.800000 0.640000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="white_target_visual">
+          <pose>-7.950000 3.400000 1.050000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.020000 0.800000 0.640000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.93 0.93 0.9 1</ambient>
+            <diffuse>0.93 0.93 0.9 1</diffuse>
+          </material>
+        </visual>
+        <visual name="check_0_0_visual">
+          <pose>-7.938000 3.080000 0.810000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.004000 0.155000 0.155000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="check_0_2_visual">
+          <pose>-7.938000 3.400000 0.810000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.004000 0.155000 0.155000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="check_0_4_visual">
+          <pose>-7.938000 3.720000 0.810000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.004000 0.155000 0.155000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="check_1_1_visual">
+          <pose>-7.938000 3.240000 0.970000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.004000 0.155000 0.155000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="check_1_3_visual">
+          <pose>-7.938000 3.560000 0.970000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.004000 0.155000 0.155000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="check_2_0_visual">
+          <pose>-7.938000 3.080000 1.130000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.004000 0.155000 0.155000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="check_2_2_visual">
+          <pose>-7.938000 3.400000 1.130000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.004000 0.155000 0.155000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="check_2_4_visual">
+          <pose>-7.938000 3.720000 1.130000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.004000 0.155000 0.155000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="check_3_1_visual">
+          <pose>-7.938000 3.240000 1.290000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.004000 0.155000 0.155000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+        <visual name="check_3_3_visual">
+          <pose>-7.938000 3.560000 1.290000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.004000 0.155000 0.155000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.09 0.1 0.11 1</ambient>
+            <diffuse>0.09 0.1 0.11 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

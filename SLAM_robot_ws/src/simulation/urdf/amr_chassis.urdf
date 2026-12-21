@@ -1,0 +1,211 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<robot name="amr_chassis">
+  <material name="body">
+    <color rgba="0.3 0.5 0.7 1"/>
+  </material>
+  <link name="base_footprint"/>
+  <link name="base_link">
+    <inertial><origin xyz="0.070000 0.000000 0.112000" rpy="0 0 0"/><mass value="1.000000"/><inertia ixx="0.00351675" ixy="0" ixz="0" iyy="0.00492375" iyz="0" izz="0.006807"/></inertial><visual>
+      <origin xyz="0.0700 0.0000 0.1120" rpy="0.00000 0.00000 0.00000"/>
+      <geometry>
+        <box size="0.2220 0.1800 0.0990"/>
+      </geometry>
+      <material name="body"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0700 0.0000 0.1120" rpy="0.00000 0.00000 0.00000"/>
+      <geometry>
+        <box size="0.2220 0.1800 0.0990"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0.0000 0.0000 0.0325" rpy="0.00000 0.00000 0.00000"/>
+  </joint>
+  <link name="left_wheel_link">
+    <inertial><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><mass value="0.080000"/><inertia ixx="2.52916667e-05" ixy="0" ixz="0" iyy="4.225e-05" iyz="0" izz="2.52916667e-05"/></inertial><visual>
+      <origin xyz="0.0000 0.0000 0.0000" rpy="1.57080 0.00000 0.00000"/>
+      <geometry>
+        <cylinder radius="0.0325" length="0.0250"/>
+      </geometry>
+      <material name="body"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0000 0.0000 0.0000" rpy="1.57080 0.00000 0.00000"/>
+      <geometry>
+        <cylinder radius="0.0325" length="0.0250"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel_link"/>
+    <origin xyz="0.0000 0.1235 0.0000" rpy="0.00000 0.00000 0.00000"/>
+    <axis xyz="0 1 0"/>
+  <dynamics damping="0.015" friction="0.0"/></joint>
+  <link name="right_wheel_link">
+    <inertial><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><mass value="0.080000"/><inertia ixx="2.52916667e-05" ixy="0" ixz="0" iyy="4.225e-05" iyz="0" izz="2.52916667e-05"/></inertial><visual>
+      <origin xyz="0.0000 0.0000 0.0000" rpy="1.57080 0.00000 0.00000"/>
+      <geometry>
+        <cylinder radius="0.0325" length="0.0250"/>
+      </geometry>
+      <material name="body"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0000 0.0000 0.0000" rpy="1.57080 0.00000 0.00000"/>
+      <geometry>
+        <cylinder radius="0.0325" length="0.0250"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel_link"/>
+    <origin xyz="0.0000 -0.1235 0.0000" rpy="0.00000 0.00000 0.00000"/>
+    <axis xyz="0 1 0"/>
+  <dynamics damping="0.015" friction="0.0"/></joint>
+  <link name="rocker_pivot_link"><inertial><origin xyz="0.000000 0.000000 -0.025000" rpy="0 0 0"/><mass value="0.075000"/><inertia ixx="0.00014185" ixy="0" ixz="0" iyy="6.125e-06" iyz="0" izz="0.000145525"/></inertial><visual><origin xyz="0 0 -0.025" rpy="0 0 0"/><geometry><box size="0.028 0.150 0.014"/></geometry><material name="rocker_grey"><color rgba="0.35 0.35 0.35 1"/></material></visual><collision><origin xyz="0 0 -0.025" rpy="0 0 0"/><geometry><box size="0.028 0.150 0.014"/></geometry></collision></link>
+  <joint name="rocker_pivot_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="rocker_pivot_link"/>
+    <origin xyz="0.1250 0.0000 0.0508" rpy="0.00000 0.00000 0.00000"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.0639" upper="0.0639" effort="10" velocity="1"/>
+  <dynamics damping="0.12" friction="0.015"/></joint>
+  <link name="camera_left_link"><visual><origin xyz="-0.007 0 0" rpy="0 0 0"/><geometry><box size="0.025 0.030 0.022"/></geometry><material name="camera_housing_black"><color rgba="0.08 0.09 0.11 1"/></material></visual></link>
+  <joint name="camera_left_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_left_link"/>
+    <origin xyz="0.1764 0.0600 0.1385" rpy="0.00000 0.00000 0.00000"/>
+  </joint>
+  <link name="camera_left_optical_frame"/>
+  <joint name="camera_left_optical_joint" type="fixed">
+    <parent link="camera_left_link"/>
+    <child link="camera_left_optical_frame"/>
+    <origin xyz="0.020 0 0" rpy="-1.57080 0.00000 -1.57080"/>
+  </joint>
+  <link name="camera_right_link"><visual><origin xyz="-0.007 0 0" rpy="0 0 0"/><geometry><box size="0.025 0.030 0.022"/></geometry><material name="camera_housing_black"><color rgba="0.08 0.09 0.11 1"/></material></visual></link>
+  <joint name="camera_right_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_right_link"/>
+    <origin xyz="0.1764 -0.0600 0.1385" rpy="0.00000 0.00000 0.00000"/>
+  </joint>
+  <link name="camera_right_optical_frame"/>
+  <joint name="camera_right_optical_joint" type="fixed">
+    <parent link="camera_right_link"/>
+    <child link="camera_right_optical_frame"/>
+    <origin xyz="0.020 0 0" rpy="-1.57080 0.00000 -1.57080"/>
+  </joint>
+  <link name="imu_link"/>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="-0.0200 -0.0040 0.1241" rpy="0.00000 0.00000 0.00000"/>
+  </joint>
+  <link name="uwb_tag_link"/>
+  <joint name="uwb_tag_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="uwb_tag_link"/>
+    <origin xyz="0.0600 0.0400 0.2035" rpy="0.00000 0.00000 0.00000"/>
+  </joint>
+  <link name="payload_plate_link"/>
+  <joint name="payload_plate_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="payload_plate_link"/>
+    <origin xyz="0.0900 0.0000 0.1895" rpy="0.00000 0.00000 0.00000"/>
+  </joint>
+  <link name="left_motor_link">
+    <inertial><origin xyz="0.000000 -0.035900 0.007000" rpy="0 0 0"/><mass value="0.160000"/><inertia ixx="8.24265333e-05" ixy="0" ixz="0" iyy="2.738e-05" iyz="0" izz="8.24265333e-05"/></inertial><visual>
+      <origin xyz="0.0000 -0.0359 0.0070" rpy="1.57080 0.00000 0.00000"/>
+      <geometry>
+        <cylinder radius="0.0185" length="0.0718"/>
+      </geometry>
+      <material name="body"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0000 -0.0359 0.0070" rpy="1.57080 0.00000 0.00000"/>
+      <geometry>
+        <cylinder radius="0.0185" length="0.0718"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_motor_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="left_motor_link"/>
+    <origin xyz="0.0000 0.0920 0.0000" rpy="0.00000 0.00000 0.00000"/>
+  </joint>
+  <link name="right_motor_link">
+    <inertial><origin xyz="0.000000 0.035900 0.007000" rpy="0 0 0"/><mass value="0.160000"/><inertia ixx="8.24265333e-05" ixy="0" ixz="0" iyy="2.738e-05" iyz="0" izz="8.24265333e-05"/></inertial><visual>
+      <origin xyz="0.0000 0.0359 0.0070" rpy="1.57080 0.00000 0.00000"/>
+      <geometry>
+        <cylinder radius="0.0185" length="0.0718"/>
+      </geometry>
+      <material name="body"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0000 0.0359 0.0070" rpy="1.57080 0.00000 0.00000"/>
+      <geometry>
+        <cylinder radius="0.0185" length="0.0718"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_motor_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="right_motor_link"/>
+    <origin xyz="0.0000 -0.0920 0.0000" rpy="0.00000 0.00000 0.00000"/>
+  </joint>
+  <link name="left_castor_link">
+    <inertial><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><mass value="0.040000"/><inertia ixx="1e-05" ixy="0" ixz="0" iyy="1e-05" iyz="0" izz="1e-05"/></inertial><visual>
+      <origin xyz="0.0000 0.0000 0.0000" rpy="0.00000 0.00000 0.00000"/>
+      <geometry>
+        <sphere radius="0.0250"/>
+      </geometry>
+      <material name="body"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0000 0.0000 0.0000" rpy="0.00000 0.00000 0.00000"/>
+      <geometry>
+        <sphere radius="0.0250"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_castor_joint" type="fixed">
+    <parent link="rocker_pivot_link"/>
+    <child link="left_castor_link"/>
+    <origin xyz="0.0000 0.0650 -0.0583" rpy="0.00000 0.00000 0.00000"/>
+  </joint>
+  <link name="right_castor_link">
+    <inertial><origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0"/><mass value="0.040000"/><inertia ixx="1e-05" ixy="0" ixz="0" iyy="1e-05" iyz="0" izz="1e-05"/></inertial><visual>
+      <origin xyz="0.0000 0.0000 0.0000" rpy="0.00000 0.00000 0.00000"/>
+      <geometry>
+        <sphere radius="0.0250"/>
+      </geometry>
+      <material name="body"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0000 0.0000 0.0000" rpy="0.00000 0.00000 0.00000"/>
+      <geometry>
+        <sphere radius="0.0250"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_castor_joint" type="fixed">
+    <parent link="rocker_pivot_link"/>
+    <child link="right_castor_link"/>
+    <origin xyz="0.0000 -0.0650 -0.0583" rpy="0.00000 0.00000 0.00000"/>
+  </joint>
+  <link name="deck_link"/>
+  <joint name="deck_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="deck_link"/>
+    <origin xyz="0.0000 0.0000 0.1135" rpy="0.00000 0.00000 0.00000"/>
+  </joint>
+  <link name="chassis_link"/>
+  <joint name="chassis_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="chassis_link"/>
+    <origin xyz="0.0000 0.0000 0.0685" rpy="0.00000 0.00000 0.00000"/>
+  </joint>
+<gazebo reference="left_wheel_link"><mu1>1.15</mu1><mu2>1.15</mu2></gazebo><gazebo reference="right_wheel_link"><mu1>1.15</mu1><mu2>1.15</mu2></gazebo><gazebo reference="left_castor_link"><mu1>0.02</mu1><mu2>0.02</mu2></gazebo><gazebo reference="right_castor_link"><mu1>0.02</mu1><mu2>0.02</mu2></gazebo><gazebo><plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive"><left_joint>left_wheel_joint</left_joint><right_joint>right_wheel_joint</right_joint><wheel_separation>0.247</wheel_separation><wheel_radius>0.0325</wheel_radius><topic>/model/amr_chassis/cmd_vel</topic><odom_topic>/model/amr_chassis/odometry</odom_topic><tf_topic>/model/amr_chassis/tf</tf_topic><frame_id>odom</frame_id><child_frame_id>base_footprint</child_frame_id><odom_publish_frequency>30</odom_publish_frequency><max_linear_velocity>0.35</max_linear_velocity><max_angular_velocity>1.4</max_angular_velocity><max_linear_acceleration>0.6</max_linear_acceleration><max_angular_acceleration>2.0</max_angular_acceleration></plugin><plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher"><topic>/model/amr_chassis/joint_state</topic><joint_name>left_wheel_joint</joint_name><joint_name>right_wheel_joint</joint_name><joint_name>rocker_pivot_joint</joint_name></plugin></gazebo><gazebo reference="camera_left_link"><sensor name="left_camera" type="camera"><pose>0.020 0 0 0 0 0</pose><always_on>true</always_on><update_rate>10</update_rate><topic>/stereo/left/image</topic><gz_frame_id>camera_left_optical_frame</gz_frame_id><camera><camera_info_topic>/stereo/left/camera_info</camera_info_topic><horizontal_fov>1.2</horizontal_fov><image><width>640</width><height>480</height><format>R8G8B8</format></image><clip><near>0.05</near><far>12.0</far></clip></camera></sensor></gazebo><gazebo reference="camera_right_link"><sensor name="right_camera" type="camera"><pose>0.020 0 0 0 0 0</pose><always_on>true</always_on><update_rate>10</update_rate><topic>/stereo/right/image</topic><gz_frame_id>camera_right_optical_frame</gz_frame_id><camera><camera_info_topic>/stereo/right/camera_info</camera_info_topic><horizontal_fov>1.2</horizontal_fov><image><width>640</width><height>480</height><format>R8G8B8</format></image><clip><near>0.05</near><far>12.0</far></clip></camera></sensor></gazebo><gazebo reference="imu_link"><sensor name="imu_sensor" type="imu"><always_on>true</always_on><update_rate>100</update_rate><topic>/imu/data</topic><gz_frame_id>imu_link</gz_frame_id><imu/></sensor></gazebo></robot>
