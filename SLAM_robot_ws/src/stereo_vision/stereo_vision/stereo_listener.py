@@ -16,6 +16,12 @@ class StereoListener(Node):
         self.bridge = CvBridge()
         self.pair_count = 0
 
+        # Depth image publisher
+        self.depth_pub = self.create_publisher(
+            Image,
+            "/stereo/depth/image_raw",
+            qos_profile_sensor_data,
+        )
         # ==========================================
         # 1. Stereo camera parameters
         # ==========================================
@@ -220,6 +226,22 @@ class StereoListener(Node):
             & (depth <= self.max_depth_m)
         )
 
+        # Publish metric depth image
+        if self.fx_px is not None:
+            # Remove invalid depth measurements
+            depth[~depth_valid] = np.nan
+
+            # Convert NumPy array to ROS Image
+            depth_msg = self.bridge.cv2_to_imgmsg(
+                depth,
+                encoding="32FC1",
+            )
+
+            # Preserve original timestamp and optical frame
+            depth_msg.header = left_msg.header
+
+        # Publish depth image
+        self.depth_pub.publish(depth_msg)
         # ==========================================
         # 6. Define central ROI
         # ==========================================
