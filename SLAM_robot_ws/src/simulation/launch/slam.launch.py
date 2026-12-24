@@ -1,17 +1,23 @@
 import os
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
 
-def generate_launch_description():
+def launch_setup(context):
 
-    database_path = DeclareLaunchArgument(
-        "database_path",
-        default_value=os.path.expanduser("~/.ros/fyp_slam.db"),
+    mode = LaunchConfiguration("mode").perform(context)
+
+    database_path = os.path.expanduser(
+        LaunchConfiguration("database_path").perform(context)
     )
+
+    localization = mode == "localization"
+
+    if localization and not os.path.isfile(database_path):
+        raise FileNotFoundError(database_path)
 
     slam = Node(
         package="rtabmap_slam",
@@ -33,10 +39,11 @@ def generate_launch_description():
                 "approx_sync": True,
                 "qos_image": 2,
                 "qos_camera_info": 2,
-                # Database
-                "database_path": LaunchConfiguration("database_path"),
+                # Database and operating mode
+                "database_path": database_path,
+                "Mem/IncrementalMemory": "false" if localization else "true",
+                "Mem/InitWMWithAllNodes": "true" if localization else "false",
                 # SLAM
-                "Mem/IncrementalMemory": "true",
                 "Reg/Force3DoF": "true",
                 "Rtabmap/DetectionRate": "1.0",
                 # Mapping
@@ -51,12 +58,26 @@ def generate_launch_description():
             ("rgb/image", "/stereo/left/image_raw"),
             ("depth/image", "/stereo/depth/image_raw"),
             ("rgb/camera_info", "/stereo/left/camera_info"),
+            ("initialpose", "/initialpose"),
         ],
     )
 
+    return [slam]
+
+
+def generate_launch_description():
+
     return LaunchDescription(
         [
-            database_path,
-            slam,
+            DeclareLaunchArgument(
+                "mode",
+                default_value="mapping",
+                choices=["mapping", "localization"],
+            ),
+            DeclareLaunchArgument(
+                "database_path",
+                default_value=os.path.expanduser("~/.ros/fyp_slam.db"),
+            ),
+            OpaqueFunction(function=launch_setup),
         ]
     )
