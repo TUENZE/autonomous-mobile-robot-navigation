@@ -24,6 +24,7 @@ setup(
     entry_points={
         "console_scripts": [
             "stereo_listener = stereo_vision.stereo_listener:main",
+            "depth_to_cloud = stereo_vision.depth_to_cloud:main",
         ],
     },
 )
