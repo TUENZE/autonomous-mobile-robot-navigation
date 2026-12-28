@@ -2,8 +2,8 @@
 
 import math
 import time
-
 import numpy as np
+
 from scipy import ndimage
 
 import rclpy
@@ -15,7 +15,93 @@ from nav2_simple_commander.robot_navigator import BasicNavigator, TaskResult
 from tf2_ros import Buffer, TransformListener, TransformException
 
 
-def select_goal(costmap, rx, ry, visited):
+def information_gain(grid, row, col, yaw, res):
+
+    hfov = 1.2
+    max_range = 3.0
+    unknown_cells = set()
+
+    for angle in np.linspace(yaw - hfov / 2, yaw + hfov / 2, 61):
+        for step in range(1, int(max_range / res) + 1):
+            r = round(row + step * math.sin(angle))
+            c = round(col + step * math.cos(angle))
+
+            if not (0 <= r < grid.shape[0] and 0 <= c < grid.shape[1]):
+                break
+
+            if grid[r, c] == 254:
+                break
+
+            if grid[r, c] == 255:
+                unknown_cells.add((r, c))
+
+    return len(unknown_cells) * res**2
+
+
+def make_goal(nav, frame, x, y, yaw):
+
+    goal = PoseStamped()
+
+    goal.header.frame_id = frame
+    goal.header.stamp = nav.get_clock().now().to_msg()
+
+    goal.pose.position.x = float(x)
+    goal.pose.position.y = float(y)
+
+    goal.pose.orientation.z = math.sin(yaw / 2)
+    goal.pose.orientation.w = math.cos(yaw / 2)
+
+    return goal
+
+
+def sample_cells(mask, priority, res, spacing):
+
+    stride = max(1, round(spacing / res))
+    samples = {}
+
+    for r, c in np.argwhere(mask):
+        region = (r // stride, c // stride)
+
+        if region not in samples or priority[r, c] < priority[samples[region]]:
+            samples[region] = (r, c)
+
+    return list(samples.values())
+
+
+def get_path_length(nav, start, goal):
+
+    previous_future = nav.result_future
+
+    path = nav.getPath(start, goal, planner_id="GridBased", use_start=False)
+
+    if path is None or not path.poses:
+        future = nav.result_future
+
+        if future is not None and future is not previous_future:
+            response = future.result()
+
+            if response is not None:
+                result = response.result
+
+                nav.get_logger().warning(
+                    f"Goal ({goal.pose.position.x:.2f}, "
+                    f"{goal.pose.position.y:.2f}) failed | "
+                    f"Error code: {result.error_code} | "
+                    f"{getattr(result, 'error_msg', '')}"
+                )
+
+        return None
+
+    points = [(start.pose.position.x, start.pose.position.y)] + [
+        (p.pose.position.x, p.pose.position.y) for p in path.poses
+    ]
+
+    return np.linalg.norm(np.diff(points, axis=0), axis=1).sum()
+
+
+def select_goal(nav, costmap, rx, ry, visited):
+
+    logger = nav.get_logger()
 
     m = costmap.metadata
     res = m.resolution
@@ -25,48 +111,27 @@ def select_goal(costmap, rx, ry, visited):
     if m.size_x == 0 or m.size_y == 0 or res <= 0:
         return None
 
-    grid = np.asarray(costmap.data, dtype=np.uint8).reshape(m.size_y, m.size_x)
+    grid = np.asarray(costmap.data).reshape(m.size_y, m.size_x)
 
-    free = grid < 200
+    free = grid < 253
     unknown = grid == 255
 
-    r = math.floor((ry - oy) / res)
-    c = math.floor((rx - ox) / res)
-
-    if not (0 <= r < m.size_y and 0 <= c < m.size_x):
-        return None
-
-    labels, _ = ndimage.label(free)
-
-    if labels[r, c] == 0:
-        rows, cols = np.nonzero(free)
-
-        if len(rows) == 0:
-            return None
-
-        d2 = (rows - r) ** 2 + (cols - c) ** 2
-        i = np.argmin(d2)
-
-        if math.sqrt(d2[i]) * res > 0.35:
-            return None
-
-        r, c = rows[i], cols[i]
-
-    reachable = labels == labels[r, c]
-
-    frontier = reachable & ndimage.binary_dilation(unknown, border_value=1)
+    # Detect all frontiers
+    frontier = free & ndimage.binary_dilation(unknown)
 
     if not frontier.any():
+        logger.info("No frontiers found")
         return None
 
     distance, nearest = ndimage.distance_transform_edt(
         ~frontier, sampling=res, return_indices=True
     )
 
-    known_clearance = ndimage.distance_transform_edt(
+    clearance = ndimage.distance_transform_edt(
         np.pad(~unknown, 1, constant_values=False), sampling=res
     )[1:-1, 1:-1]
 
+    # Convert grid coordinates to world coordinates
     rows, cols = np.indices(grid.shape)
 
     x = ox + (cols + 0.5) * res
@@ -74,46 +139,117 @@ def select_goal(costmap, rx, ry, visited):
 
     travel = np.hypot(x - rx, y - ry)
 
-    candidates = (
-        reachable
-        & (distance >= 0.20)
-        & (distance <= 0.80)
-        & (known_clearance >= 0.25)
-        & (travel >= 0.25)
-    )
+    # Check robot's current cell
+    robot_row = math.floor((ry - oy) / res)
+    robot_col = math.floor((rx - ox) / res)
+
+    if 0 <= robot_row < m.size_y and 0 <= robot_col < m.size_x:
+        logger.info(f"Robot cost: {grid[robot_row, robot_col]}")
+
+    # Safe observation positions
+    safe = (grid < 200) & (clearance >= 0.25) & (travel >= 0.25)
 
     for vx, vy in visited:
-        candidates &= np.hypot(x - vx, y - vy) >= 0.35
+        safe &= np.hypot(x - vx, y - vy) >= 0.35
 
-    if not candidates.any():
-        return None
+    candidates = safe & (distance >= 0.20) & (distance <= 0.80)
 
-    score = np.where(candidates, travel + 0.4 * distance + 0.002 * grid, np.inf)
+    priority = abs(distance - 0.4) + 0.002 * grid
 
-    r, c = np.unravel_index(np.argmin(score), grid.shape)
+    samples = sample_cells(candidates, priority, res, spacing=0.4)
 
-    fr, fc = nearest[:, r, c]
-    yaw = math.atan2(fr - r, fc - c)
+    logger.info(f"Candidate goals: {len(samples)}")
 
-    return float(x[r, c]), float(y[r, c]), yaw
+    # Estimate information gain
+    ranked = []
 
+    for r, c in samples:
+        fr, fc = nearest[:, r, c]
+        heading = math.atan2(fr - r, fc - c)
 
-def wait_ready(nav, tf_buffer):
+        best_gain = 0.0
+        best_yaw = heading
 
-    deadline = time.monotonic() + 30.0
-    previous = nav.get_clock().now().nanoseconds
+        for yaw in [heading - 0.6, heading, heading + 0.6]:
+            gain = information_gain(grid, r, c, yaw, res)
 
-    while rclpy.ok() and time.monotonic() < deadline:
-        rclpy.spin_once(nav, timeout_sec=0.2)
+            if gain > best_gain:
+                best_gain = gain
+                best_yaw = yaw
 
-        now = nav.get_clock().now().nanoseconds
+        if best_gain < 0.10:
+            continue
 
-        if now > previous and tf_buffer.can_transform("map", "base_footprint", Time()):
-            return True
+        score = best_gain / (1.0 + travel[r, c])
 
-        previous = now
+        ranked.append((score, best_gain, r, c, best_yaw))
 
-    return False
+    ranked.sort(key=lambda item: item[0], reverse=True)
+
+    frame = costmap.header.frame_id
+
+    start = make_goal(nav, frame, rx, ry, 0.0)
+
+    best_goal = None
+    best_score = -1.0
+    valid_paths = 0
+    tested = set()
+
+    # Primary strategy: information gain
+    for _, gain, r, c, yaw in ranked:
+        tested.add((r, c))
+
+        goal = make_goal(nav, frame, x[r, c], y[r, c], yaw)
+
+        length = get_path_length(nav, start, goal)
+
+        if length is None:
+            continue
+
+        score = gain / (1.0 + length)
+
+        if score > best_score:
+            best_score = score
+            best_goal = goal
+
+            logger.info(
+                f"Gain: {gain:.2f} m^2 | Path: {length:.2f} m | Score: {score:.2f}"
+            )
+
+        valid_paths += 1
+
+        if valid_paths >= 5:
+            break
+
+    if best_goal is not None:
+        return best_goal
+
+    # Fallback strategy: nearby reachable positions
+    logger.warning("Using fallback exploration")
+
+    fallback = safe & (travel <= 1.5)
+
+    fallback_samples = sample_cells(fallback, travel, res, spacing=0.20)
+
+    fallback_samples.sort(key=lambda cell: travel[cell] + 0.5 * distance[cell])
+
+    for r, c in fallback_samples:
+        if (r, c) in tested:
+            continue
+
+        fr, fc = nearest[:, r, c]
+        yaw = math.atan2(fr - r, fc - c)
+
+        goal = make_goal(nav, frame, x[r, c], y[r, c], yaw)
+
+        if get_path_length(nav, start, goal) is not None:
+            logger.info(f"Fallback goal: ({x[r, c]:.2f}, {y[r, c]:.2f})")
+
+            return goal
+
+    logger.warning("No reachable exploration goal")
+
+    return None
 
 
 def wait_task(nav, timeout):
@@ -122,44 +258,27 @@ def wait_task(nav, timeout):
 
     while rclpy.ok() and not nav.isTaskComplete():
         if time.monotonic() - start > timeout:
-            nav.get_logger().warning("Task watchdog timeout")
-            nav.cancelTask()
+            raise TimeoutError("Navigation task timed out")
 
-            deadline = time.monotonic() + 10.0
-
-            while rclpy.ok() and not nav.isTaskComplete():
-                if time.monotonic() > deadline:
-                    raise RuntimeError("Cancellation not confirmed")
-
-            return False
-
-    if not rclpy.ok():
-        return False
-
-    result = nav.getResult()
-
-    if result != TaskResult.SUCCEEDED:
-        response = nav.result_future.result()
-        error_code = getattr(response.result, "error_code", None)
-
-        nav.get_logger().warning(f"Task result: {result}, error code: {error_code}")
-
-    return result == TaskResult.SUCCEEDED
+    return rclpy.ok() and nav.getResult() == TaskResult.SUCCEEDED
 
 
-def wait_map(nav, seconds=2.0):
+def wait_map(nav):
 
-    start = nav.get_clock().now()
-    deadline = time.monotonic() + 60.0
+    start = None
+    deadline = time.monotonic() + 60
 
     while rclpy.ok():
-        elapsed = (nav.get_clock().now() - start).nanoseconds / 1e9
+        now = nav.get_clock().now().nanoseconds
 
-        if elapsed >= seconds:
+        if now > 0 and start is None:
+            start = now
+
+        if start is not None and now - start >= 2e9:
             return
 
         if time.monotonic() > deadline:
-            raise RuntimeError("Simulation clock stopped or too slow")
+            raise TimeoutError("Simulation clock timeout")
 
         rclpy.spin_once(nav, timeout_sec=0.2)
 
@@ -173,32 +292,23 @@ def main():
     tf_buffer = Buffer(node=nav)
     listener = TransformListener(tf_buffer, nav)
 
+    logger = nav.get_logger()
+
     visited = []
     active = False
 
     try:
-        # Wait for simulation time and TF
-        nav.get_logger().info("Waiting for clock and TF")
-
-        if not wait_ready(nav, tf_buffer):
-            nav.get_logger().error("Clock or TF unavailable")
-            return
-
-        # RTAB-Map instead of AMCL
         nav.waitUntilNav2Active(localizer="robot_localization")
-
         wait_map(nav)
 
         # Initial 360-degree scan
-        nav.get_logger().info("Initial scan")
-
-        active = bool(nav.spin(spin_dist=2.0 * math.pi, time_allowance=45))
+        active = nav.spin(spin_dist=2 * math.pi, time_allowance=45)
 
         success = active and wait_task(nav, 120)
         active = False
 
         if not success:
-            nav.get_logger().warning("Initial scan failed")
+            logger.warning("Initial scan failed")
             return
 
         wait_map(nav)
@@ -214,19 +324,19 @@ def main():
                 )
 
             except TransformException:
-                rclpy.spin_once(nav, timeout_sec=0.5)
+                wait_map(nav)
                 continue
 
             rx = tf.transform.translation.x
             ry = tf.transform.translation.y
 
-            target = select_goal(costmap, rx, ry, visited)
+            goal = select_goal(nav, costmap, rx, ry, visited)
 
-            if target is None:
+            if goal is None:
                 misses += 1
 
                 if misses >= 3:
-                    nav.get_logger().info("No reachable frontier")
+                    logger.info("Exploration stopped")
                     break
 
                 wait_map(nav)
@@ -234,47 +344,38 @@ def main():
 
             misses = 0
 
-            x, y, yaw = target
+            x = goal.pose.position.x
+            y = goal.pose.position.y
 
-            goal = PoseStamped()
+            logger.info(f"Exploring ({x:.2f}, {y:.2f})")
 
-            goal.header.frame_id = costmap.header.frame_id
             goal.header.stamp = nav.get_clock().now().to_msg()
 
-            goal.pose.position.x = x
-            goal.pose.position.y = y
-
-            goal.pose.orientation.z = math.sin(yaw / 2)
-            goal.pose.orientation.w = math.cos(yaw / 2)
-
-            nav.get_logger().info(f"Exploring ({x:.2f}, {y:.2f})")
-
-            active = bool(nav.goToPose(goal))
-
+            active = nav.goToPose(goal)
             success = active and wait_task(nav, 300)
-
             active = False
+
             visited.append((x, y))
 
-            if success:
-                nav.get_logger().info("Goal reached")
-            else:
-                nav.get_logger().warning("Goal failed")
+            logger.info("Goal reached" if success else "Goal failed")
 
             wait_map(nav)
 
     except KeyboardInterrupt:
         pass
 
-    finally:
-        if rclpy.ok():
-            if active:
-                nav.cancelTask()
+    except TimeoutError as error:
+        logger.warning(str(error))
 
-            nav.destroy_node()
+    finally:
+        if active and rclpy.ok():
+            nav.cancelTask()
+
+        nav.destroy_node()
+
+        if rclpy.ok():
             rclpy.shutdown()
 
 
 if __name__ == "__main__":
     main()
-

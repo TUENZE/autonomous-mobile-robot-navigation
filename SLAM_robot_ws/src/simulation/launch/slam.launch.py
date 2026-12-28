@@ -52,6 +52,7 @@ def launch_setup(context):
                 "Grid/CellSize": "0.05",
                 "Grid/DepthDecimation": "4",
                 "Grid/RangeMax": "5.0",
+                "Grid/RayTracing": "true",
             }
         ],
         remappings=[
