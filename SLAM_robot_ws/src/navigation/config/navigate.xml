@@ -1,54 +1,63 @@
 <?xml version="1.0"?>
-
 <root BTCPP_format="4" main_tree_to_execute="MainTree">
-
   <BehaviorTree ID="MainTree">
+    <RecoveryNode name="RetryNavigation" number_of_retries="1">
 
-    <PipelineSequence>
-
-      <!-- Global path planning -->
-      <RateController hz="1.0">
-
-        <ComputePathToPose
-          goal="{goal}"
-          path="{path}"
-          planner_id="GridBased"
-          server_timeout="500"
-          error_code_id="{compute_path_error_code}"/>
-
-      </RateController>
-
-      <!-- Path following with recovery -->
-      <RecoveryNode
-        number_of_retries="1"
-        name="RecoverLocalMap">
+      <PipelineSequence>
+        <RateController hz="1.0">
+          <ComputePathToPose
+            goal="{goal}"
+            path="{path}"
+            planner_id="GridBased"
+            server_timeout="500"
+            error_code_id="{compute_path_error_code}"/>
+        </RateController>
 
         <FollowPath
           path="{path}"
           controller_id="FollowPath"
           server_timeout="500"
           error_code_id="{follow_path_error_code}"/>
+      </PipelineSequence>
 
-        <Sequence>
-
-          <!-- Recover only from controller timeout -->
+      <Sequence>
+        <Fallback>
           <AreErrorCodesPresent
-            error_code="{follow_path_error_code}"
-            error_codes_to_check="107"/>
+            error_code="{compute_path_error_code}"
+            error_codes_to_check="208"/>
 
-          <!-- Rotate 90 degrees to obtain a new view -->
-          <Spin
-            spin_dist="1.57"
-            time_allowance="12.0"
-            server_timeout="500"
-            error_code_id="{spin_error_code}"/>
+          <Sequence>
+            <AreErrorCodesPresent
+              error_code="{compute_path_error_code}"
+              error_codes_to_check="0"/>
 
-        </Sequence>
+            <Fallback>
+              <AreErrorCodesPresent
+                error_code="{follow_path_error_code}"
+                error_codes_to_check="106"/>
 
-      </RecoveryNode>
+              <Sequence>
+                <AreErrorCodesPresent
+                  error_code="{follow_path_error_code}"
+                  error_codes_to_check="107"/>
+                <Spin
+                  spin_dist="1.57"
+                  time_allowance="12.0"
+                  server_timeout="500"
+                  error_code_id="{spin_error_code}"/>
+              </Sequence>
+            </Fallback>
+          </Sequence>
+        </Fallback>
 
-    </PipelineSequence>
+        <Delay delay_msec="2000">
+          <AlwaysSuccess/>
+        </Delay>
 
+        <UnsetBlackboard key="follow_path_error_code"/>
+        <UnsetBlackboard key="compute_path_error_code"/>
+      </Sequence>
+
+    </RecoveryNode>
   </BehaviorTree>
-
 </root>
