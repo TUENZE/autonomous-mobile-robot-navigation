@@ -1,36 +1,23 @@
-import os
-import sys
-
+from pathlib import Path
 from ament_index_python.packages import get_package_share_directory
-
 from launch import LaunchDescription
-from launch.actions import (
-    ExecuteProcess,
-    GroupAction,
-    IncludeLaunchDescription,
-    Shutdown,
-)
+from launch.actions import GroupAction, IncludeLaunchDescription, Shutdown
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-
 from launch_ros.actions import Node, SetRemap
 
 
 def generate_launch_description():
-
-    sim = get_package_share_directory("simulation")
-
-    original = os.path.join(sim, "launch", "simulation.launch.py")
-
-    guard = os.path.join(os.path.dirname(__file__), "sim_guard.py")
-
+    sim = Path(get_package_share_directory("simulation"))
+    source = PythonLaunchDescriptionSource(str(sim / "launch/simulation.launch.py"))
     topic = "/world/indoor_world/dynamic_pose/info"
 
     return LaunchDescription(
         [
+            # Only the Gazebo bridge receives the filtered command.
             GroupAction(
                 actions=[
                     SetRemap(src="/cmd_vel", dst="/guard/drive"),
-                    IncludeLaunchDescription(PythonLaunchDescriptionSource(original)),
+                    IncludeLaunchDescription(source),
                 ]
             ),
             Node(
@@ -40,14 +27,11 @@ def generate_launch_description():
                 output="screen",
                 arguments=[topic + "@geometry_msgs/msg/PoseArray[gz.msgs.Pose_V"],
             ),
-            ExecuteProcess(
-                cmd=[
-                    sys.executable,
-                    guard,
-                    "--ros-args",
-                    "-p",
-                    "use_sim_time:=true",
-                ],
+            Node(
+                package="navigation",
+                executable="frontier_explorer",
+                arguments=["--guard"],
+                parameters=[{"use_sim_time": True}],
                 output="screen",
                 on_exit=[Shutdown(reason="Guard exited")],
             ),
