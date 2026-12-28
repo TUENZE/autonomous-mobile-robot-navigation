@@ -15,28 +15,42 @@ from nav2_simple_commander.robot_navigator import BasicNavigator, TaskResult
 from tf2_ros import Buffer, TransformException, TransformListener
 
 
-def seconds(nav):
+# Exploration parameters
+NEAR = 2.0
+NEAR_PATH = 2.5
+DETOUR = 2.5
+
+MODES = ("FORWARD", "LOCAL", "GLOBAL", "FALLBACK")
+
+
+class RetryLater(Exception):
+    pass
+
+
+def now(nav):
     return nav.get_clock().now().nanoseconds * 1e-9
 
 
 def wait_map(nav):
 
-    start = seconds(nav)
+    start = now(nav)
     deadline = time.monotonic() + 60
 
     while rclpy.ok():
         rclpy.spin_once(nav, timeout_sec=0.1)
 
-        now = seconds(nav)
+        t = now(nav)
 
-        if start <= 0 or now < start:
-            start = now
+        if start <= 0 or t < start:
+            start = t
 
-        if now - start >= 2.0:
+        if t - start >= 2.0:
             return
 
         if time.monotonic() > deadline:
-            raise TimeoutError("Check /clock and Gazebo pause state")
+            raise TimeoutError("Check /clock and Gazebo")
+
+    raise KeyboardInterrupt
 
 
 def pose(nav, frame, x, y, yaw):
@@ -55,23 +69,35 @@ def pose(nav, frame, x, y, yaw):
     return p
 
 
-def report(nav, label):
+def failure(nav, label):
 
     reply = nav.result_future.result()
 
-    code = getattr(reply.result, "error_code", None)
+    code = getattr(reply.result, "error_code", 0)
     msg = getattr(reply.result, "error_msg", "")
 
-    nav.get_logger().error(
-        f"{label} {nav.getResult().name} status={reply.status} code={code} {msg}"
-    )
+    text = f"{label} status={reply.status} code={code} {msg}"
+
+    if nav.getResult() == TaskResult.CANCELED:
+        raise RuntimeError(f"{label} canceled")
+
+    # Temporary TF, costmap and planning state errors
+    if code in (102, 107, 202, 203, 204, 205, 207):
+        raise RetryLater(text)
+
+    # Unexpected errors
+    if code not in (104, 105, 106, 206, 208):
+        raise RuntimeError(text)
+
+    nav.get_logger().warning(text)
+
+    return code
 
 
-def run_task(nav, accepted, label, timeout):
+def run(nav, accepted, label, timeout):
 
     if not accepted:
-        nav.get_logger().error(f"{label} rejected")
-        return False
+        raise RetryLater(f"{label} rejected")
 
     deadline = time.monotonic() + timeout
 
@@ -80,52 +106,45 @@ def run_task(nav, accepted, label, timeout):
             if time.monotonic() > deadline:
                 raise TimeoutError(f"{label} timed out")
 
-    except (KeyboardInterrupt, TimeoutError):
+    except (TimeoutError, KeyboardInterrupt):
         if rclpy.ok():
             nav.cancelTask()
 
         raise
 
     if not rclpy.ok():
-        return False
+        raise KeyboardInterrupt
 
     if nav.getResult() == TaskResult.SUCCEEDED:
-        return True
+        return 0
 
-    report(nav, label)
-
-    if nav.getResult() == TaskResult.CANCELED:
-        raise RuntimeError(f"{label} canceled, exploration stopped")
-
-    return False
+    return failure(nav, label)
 
 
 def gain(grid, r, c, yaw, res):
 
-    # Camera horizontal field of view: 1.2 rad
-    angles = np.linspace(yaw - 0.6, yaw + 0.6, 61)[:, None]
+    # Camera HFOV: 1.2 rad
+    a = np.linspace(yaw - 0.6, yaw + 0.6, 61)[:, None]
 
-    # Maximum observation distance: 3 m
+    # Maximum observation range: 3 m
     steps = np.arange(1, int(3.0 / res) + 1)
 
-    rows = np.rint(r + np.sin(angles) * steps).astype(int)
+    rr = np.rint(r + np.sin(a) * steps).astype(int)
 
-    cols = np.rint(c + np.cos(angles) * steps).astype(int)
+    cc = np.rint(c + np.cos(a) * steps).astype(int)
 
     h, w = grid.shape
 
-    outside = (rows < 0) | (rows >= h) | (cols < 0) | (cols >= w)
+    outside = (rr < 0) | (rr >= h) | (cc < 0) | (cc >= w)
 
-    cells = grid[rows.clip(0, h - 1), cols.clip(0, w - 1)]
+    cells = grid[rr.clip(0, h - 1), cc.clip(0, w - 1)]
 
-    # Stop each ray at the first obstacle
+    # Stop rays at obstacles
     blocked = np.logical_or.accumulate(outside | (cells == 254), axis=1)
 
     visible = (cells == 255) & ~blocked
 
-    unknown_cells = np.unique(rows[visible] * w + cols[visible])
-
-    return unknown_cells.size * res**2
+    return np.unique(rr[visible] * w + cc[visible]).size * res**2
 
 
 def sample(mask, priority, stride):
@@ -145,22 +164,21 @@ def grid_of(cm):
 
     m = cm.metadata
 
+    if not m.size_x or not m.size_y or m.resolution <= 0:
+        raise RetryLater("Empty costmap")
+
     return np.asarray(cm.data, dtype=np.uint8).reshape(m.size_y, m.size_x)
 
 
 def local_check(nav, buf, frame):
 
-    # Obtain local costmap
     cm = nav.getLocalCostmap()
-
-    m = cm.metadata
-
-    if not m.size_x or not m.size_y or m.resolution <= 0:
-        raise RuntimeError("Local costmap is empty")
 
     grid = grid_of(cm)
 
-    # Transform from global frame to local frame
+    m = cm.metadata
+
+    # Transform global frame into local costmap frame
     tf = buf.lookup_transform(cm.header.frame_id, frame, Time()).transform
 
     q = tf.rotation
@@ -173,54 +191,82 @@ def local_check(nav, buf, frame):
 
         x, y = points.T
 
-        # Global path coordinates -> local coordinates
         u = co * x - si * y + t.x - m.origin.position.x
+
         v = si * x + co * y + t.y - m.origin.position.y
 
-        # Local coordinates -> grid indices
         c = np.floor(u / m.resolution).astype(int)
         r = np.floor(v / m.resolution).astype(int)
 
-        inside = (r >= 0) & (r < m.size_y) & (c >= 0) & (c < m.size_x)
+        valid = (r >= 0) & (r < m.size_y) & (c >= 0) & (c < m.size_x)
 
-        costs = grid[r[inside], c[inside]]
+        if not valid.all():
+            return True
 
-        return np.any((costs == 253) | (costs == 254))
+        return np.isin(grid[r, c], [253, 254]).any()
 
     return blocked
 
 
-def select_goal(nav, buf, excluded):
+def priority_of(dx, dy, yaw, focus):
+
+    # Euclidean distance
+    d = math.hypot(dx, dy)
+
+    # Global exploration
+    if d > NEAR:
+        return 2, 1.0
+
+    # Continue exploring the previous observation direction
+    if focus is not None:
+        forward = dx * math.cos(focus) + dy * math.sin(focus)
+
+        # Within +/- 60 degrees
+        if forward >= 0.5 * d:
+            progress = 0.5 + 0.5 * min(forward, 1.0)
+
+            alignment = 0.8 + 0.2 * math.cos(yaw - focus)
+
+            return 0, progress * alignment
+
+    # Local exploration
+    return 1, 1.0
+
+
+def select_goal(nav, buf, visited, zones, focus):
 
     log = nav.get_logger()
 
-    # Global costmap
+    # Obtain global costmap
     cm = nav.getGlobalCostmap()
+
+    grid = grid_of(cm)
 
     m = cm.metadata
     frame = cm.header.frame_id
 
     res = m.resolution
 
-    if not m.size_x or not m.size_y or res <= 0:
-        return None
-
-    grid = grid_of(cm)
-
-    # Robot position in global frame
+    # Robot position
     robot = buf.lookup_transform(frame, "base_footprint", Time()).transform.translation
+
+    rx = robot.x
+    ry = robot.y
 
     ox = m.origin.position.x
     oy = m.origin.position.y
 
-    rr = math.floor((robot.y - oy) / res)
-    cc = math.floor((robot.x - ox) / res)
+    rr = math.floor((ry - oy) / res)
+    cc = math.floor((rx - ox) / res)
 
     if not (0 <= rr < m.size_y and 0 <= cc < m.size_x):
-        log.warning("Robot outside global costmap")
-        return None
+        raise RetryLater("Robot outside global costmap")
 
-    log.info(f"Robot cost: {grid[rr, cc]}")
+    # Discard old focus if robot has moved too far
+    if focus is not None and math.hypot(rx - focus[0], ry - focus[1]) > 0.65:
+        focus = None
+
+    direction = None if focus is None else focus[2]
 
     # Frontier detection
     unknown = grid == 255
@@ -228,6 +274,8 @@ def select_goal(nav, buf, excluded):
     frontier = (grid < 253) & ndimage.binary_dilation(unknown)
 
     if not frontier.any():
+        log.info("No frontiers")
+
         return None
 
     dist, nearest = ndimage.distance_transform_edt(
@@ -244,22 +292,18 @@ def select_goal(nav, buf, excluded):
     x = ox + (cols + 0.5) * res
     y = oy + (rows + 0.5) * res
 
-    travel = np.hypot(x - robot.x, y - robot.y)
+    travel = np.hypot(x - rx, y - ry)
 
     # Safe observation positions
     safe = (grid < 200) & (clearance >= 0.25) & (travel >= 0.25)
 
-    # Exclude visited and temporarily failed goals
-    for vx, vy in excluded:
+    # Exclude successfully visited positions
+    for vx, vy in visited:
         safe &= np.hypot(x - vx, y - vy) >= 0.35
 
-    mask = safe & (dist >= 0.20) & (dist <= 0.80)
-
-    priority = abs(dist - 0.4) + 0.002 * grid
-
-    cells = sample(mask, priority, max(1, round(0.4 / res)))
-
-    log.info(f"Candidate goals: {len(cells)}")
+    # Exclude temporarily failed regions
+    for vx, vy, radius, _ in zones:
+        safe &= np.hypot(x - vx, y - vy) > radius
 
     def heading(r, c):
 
@@ -267,69 +311,112 @@ def select_goal(nav, buf, excluded):
 
         return math.atan2(fr - r, fc - c)
 
-    # Information gain estimation
+    # Candidate generation
+    mask = safe & (dist >= 0.20) & (dist <= 0.80)
+
+    priority = abs(dist - 0.4) + 0.002 * grid
+
+    cells = sample(mask, priority, max(1, round(0.4 / res)))
+
     ranked = []
 
+    # Estimate information gain and exploration priority
     for r, c in cells:
         a = heading(r, c)
 
-        options = [(gain(grid, r, c, b, res), b) for b in (a - 0.6, a, a + 0.6)]
+        views = [(gain(grid, r, c, b, res), b) for b in (a, a - 0.6, a + 0.6)]
 
-        g, yaw = max(options, key=lambda item: item[0])
+        g, yaw = max(views, key=lambda v: v[0])
 
         if g >= 0.10:
-            ranked.append((g / (1 + travel[r, c]), g, r, c, yaw))
+            level, weight = priority_of(x[r, c] - rx, y[r, c] - ry, yaw, direction)
 
-    ranked.sort(key=lambda item: item[0], reverse=True)
+            utility = g * weight
+
+            ranked.append((level, -utility / (1 + travel[r, c]), r, c, yaw, utility, g))
+
+    # Priority level first, estimated score second
+    ranked.sort()
+
+    log.info(f"Robot cost={grid[rr, cc]} candidates={len(ranked)} zones={len(zones)}")
 
     # Local costmap validation
     blocked = local_check(nav, buf, frame)
 
-    start = pose(nav, frame, robot.x, robot.y, 0.0)
+    if blocked(np.array([[rx, ry]])):
+        raise RetryLater("Check robot cell in local costmap and TF")
+
+    start = pose(nav, frame, rx, ry, 0.0)
 
     tested = set()
-    skipped = 0
+
+    # Planner, detour and local collision rejection counts
+    rejects = [0, 0, 0]
 
     def evaluate(r, c, yaw):
-
-        nonlocal skipped
 
         tested.add((r, c))
 
         goal = pose(nav, frame, x[r, c], y[r, c], yaw)
 
-        prev = nav.result_future
+        previous = nav.result_future
 
         path = nav.getPath(start, goal, planner_id="GridBased", use_start=False)
 
-        if not path or not path.poses:
-            if nav.result_future is not None and nav.result_future is not prev:
-                report(nav, "ComputePathToPose")
+        if path is None:
+            if nav.result_future is None or nav.result_future is previous:
+                raise RetryLater("Planning request rejected")
+
+            failure(nav, "ComputePathToPose")
+
+            rejects[0] += 1
+
+            return None
+
+        if not path.poses:
+            rejects[0] += 1
 
             return None
 
         # Calculate cumulative path length
         pts = np.array(
-            [(robot.x, robot.y)]
-            + [(p.pose.position.x, p.pose.position.y) for p in path.poses]
+            [(rx, ry)] + [(p.pose.position.x, p.pose.position.y) for p in path.poses]
         )
 
-        lengths = np.linalg.norm(np.diff(pts, axis=0), axis=1).cumsum()
+        arc = np.r_[0.0, np.linalg.norm(np.diff(pts, axis=0), axis=1).cumsum()]
 
-        # Check the first metre of the planned path
-        if blocked(pts[1:][lengths <= 1.0]):
-            skipped += 1
+        length = arc[-1]
+
+        # Reject excessive detours
+        if length > DETOUR * travel[r, c] + 0.5:
+            rejects[1] += 1
 
             return None
 
-        return goal, lengths[-1]
+        # Interpolate the first metre of the path
+        s = np.linspace(0, min(1.0, length), 41)
 
-    # Primary exploration strategy
+        first = np.column_stack([np.interp(s, arc, v) for v in pts.T])
+
+        # Reject paths blocked by the local costmap
+        if blocked(first):
+            rejects[2] += 1
+
+            return None
+
+        return goal, length
+
+    # Evaluate ranked candidates
     best = None
-    score = -1.0
-    valid = 0
 
-    for _, g, r, c, yaw in ranked:
+    key = (4, 0.0)
+
+    counts = [0, 0, 0]
+
+    for level, _, r, c, yaw, utility, g in ranked:
+        if level > key[0] or counts[level] >= 5:
+            break
+
         result = evaluate(r, c, yaw)
 
         if result is None:
@@ -337,20 +424,23 @@ def select_goal(nav, buf, excluded):
 
         goal, length = result
 
-        value = g / (1 + length)
+        # Reclassify nearby goals with long paths
+        if length > NEAR_PATH and level < 2:
+            level = 2
 
-        if value > score:
-            best = goal
-            score = value
+        else:
+            counts[level] += 1
 
-            log.info(f"Gain: {g:.2f} m^2 | Path: {length:.2f} m | Score: {score:.2f}")
+        score = utility / (1 + length)
 
-        valid += 1
+        if (level, -score) < key:
+            key = (level, -score)
 
-        if valid >= 5:
-            break
+            best = (goal, yaw, level, length)
 
-    # Fallback exploration strategy
+            log.info(f"Gain={g:.2f} m2 path={length:.2f} m score={score:.2f}")
+
+    # Fallback exploration
     if best is None:
         near = sample(safe & (travel <= 1.5), travel, max(1, round(0.2 / res)))
 
@@ -360,17 +450,16 @@ def select_goal(nav, buf, excluded):
             if (r, c) in tested:
                 continue
 
-            result = evaluate(r, c, heading(r, c))
+            yaw = heading(r, c)
 
-            if result is not None:
-                best = result[0]
+            result = evaluate(r, c, yaw)
 
-                log.info("Using fallback goal")
+            if result is not None and result[1] <= NEAR_PATH:
+                best = (result[0], yaw, 3, result[1])
 
                 break
 
-    if skipped:
-        log.warning(f"Local cost 253/254 in first metre: {skipped} paths skipped")
+    log.info(f"Skipped: planner={rejects[0]} detour={rejects[1]} local={rejects[2]}")
 
     return best
 
@@ -387,12 +476,17 @@ def main():
 
     log = nav.get_logger()
 
+    # Exploration memory
     visited = []
 
-    failed = {}
+    zones = []
+
+    attempts = []
+
+    focus = None
 
     misses = 0
-    failures = 0
+    retries = 0
 
     try:
         nav.waitUntilNav2Active(localizer="robot_localization")
@@ -400,71 +494,101 @@ def main():
         wait_map(nav)
 
         # Initial 360-degree scan
-        if not run_task(nav, nav.spin(2 * math.pi, 45), "Spin", 120):
+        if run(nav, nav.spin(2 * math.pi, 45), "Spin", 120):
             return
 
         while rclpy.ok():
             wait_map(nav)
 
-            now = seconds(nav)
+            t = now(nav)
 
-            # Remove expired failed goals
-            failed = {xy: t for xy, t in failed.items() if t > now}
+            # Remove expired exclusion zones
+            zones = [z for z in zones if z[3] > t]
 
             try:
-                goal = select_goal(nav, buf, visited + list(failed))
+                result = select_goal(nav, buf, visited, zones, focus)
 
-            except TransformException as exc:
-                log.warning(f"TF: {exc}")
+                if result is None:
+                    retries = 0
 
-                continue
+                    # Wait for temporary zones to expire
+                    if any(math.isfinite(z[3]) for z in zones):
+                        continue
 
-            if goal is None:
-                # Wait for temporary exclusions to expire
-                if failed:
+                    misses += 1
+
+                    if misses >= 3:
+                        log.warning("No eligible goal in three checks")
+
+                        break
+
                     continue
 
-                misses += 1
+                misses = 0
 
-                if misses >= 3:
-                    log.warning("No eligible goal in three checks")
+                goal, yaw, level, length = result
 
-                    break
+                x = goal.pose.position.x
+                y = goal.pose.position.y
+
+                log.info(f"{MODES[level]} ({x:.2f}, {y:.2f}) path={length:.2f} m")
+
+                goal.header.stamp = nav.get_clock().now().to_msg()
+
+                code = run(nav, nav.goToPose(goal), "NavigateToPose", 300)
+
+            except (RetryLater, TransformException) as exc:
+                retries += 1
+
+                log.warning(f"Retry {retries}/5 without excluding goal: {exc}")
+
+                if retries >= 5:
+                    raise RuntimeError("Check Nav2, TF and /clock")
 
                 continue
 
-            misses = 0
+            retries = 0
 
-            xy = (goal.pose.position.x, goal.pose.position.y)
+            # Navigation succeeded
+            if code == 0:
+                visited.append((x, y))
 
-            log.info(f"Exploring ({xy[0]:.2f}, {xy[1]:.2f})")
+                attempts.clear()
 
-            goal.header.stamp = nav.get_clock().now().to_msg()
+                zones = [z for z in zones if math.isfinite(z[3])]
 
-            success = run_task(nav, nav.goToPose(goal), "NavigateToPose", 300)
-
-            if success:
-                visited.append(xy)
-
-                failures = 0
+                # Remember observation position and direction
+                focus = (x, y, yaw)
 
                 log.info("Goal reached")
 
+            # Navigation failed
             else:
-                # Temporarily exclude failed goals
-                failed[xy] = seconds(nav) + 20.0
+                if code in (206, 208):
+                    radius = 1.10
+                    delay = 90
 
-                failures += 1
+                else:
+                    radius = 0.60
+                    delay = 30
 
-                if failures >= 4:
-                    log.error("Four consecutive failures. Check Nav2 logs.")
+                # Detect repeated failures in the same region
+                repeat = any(math.hypot(x - a, y - b) <= radius for a, b in attempts)
 
-                    break
+                attempts.append((x, y))
+
+                expiry = math.inf if repeat else now(nav) + delay
+
+                zones.append((x, y, radius, expiry))
+
+                until = "until next success" if repeat else f"for {delay} s"
+
+                log.warning(f"Cooldown r={radius:.2f} m {until}")
 
     except KeyboardInterrupt:
         pass
 
-    except (TimeoutError, RuntimeError) as exc:
+    except (RuntimeError, TimeoutError, RetryLater) as exc:
         log.error(str(exc))
 
     finally:

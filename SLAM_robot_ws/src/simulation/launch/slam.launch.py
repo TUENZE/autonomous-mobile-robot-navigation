@@ -25,6 +25,7 @@ def launch_setup(context):
         namespace="rtabmap",
         name="rtabmap",
         output="screen",
+        arguments=[] if localization else ["--delete_db_on_start"],
         parameters=[
             {
                 "use_sim_time": True,
