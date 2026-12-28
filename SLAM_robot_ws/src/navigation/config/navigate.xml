@@ -11,13 +11,17 @@
         <ComputePathToPose
           goal="{goal}"
           path="{path}"
-          planner_id="GridBased"/>
+          planner_id="GridBased"
+          server_timeout="500"
+          error_code_id="{compute_path_error_code}"/>
 
       </RateController>
 
       <FollowPath
         path="{path}"
-        controller_id="FollowPath"/>
+        controller_id="FollowPath"
+        server_timeout="500"
+        error_code_id="{follow_path_error_code}"/>
 
     </PipelineSequence>
 
