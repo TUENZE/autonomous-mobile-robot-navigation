@@ -29,7 +29,7 @@ from std_msgs.msg import String
 from tf2_ros import Buffer, TransformException, TransformListener
 
 R, V, W = 0.265, 0.09, 0.28
-GAIN, STEP = 0.30, 0.85  # m\u00b2, m
+GAIN, STEP = 0.20, 0.85  # m², m
 
 
 class Blocked(RuntimeError):
@@ -93,70 +93,67 @@ def routes(safe, cost, start):
     return dijkstra(graph, directed=False, indices=start, return_predecessors=True)
 
 
-def gain_at(g, s, r, c, angle):
-    """Unique unknown cells in the camera cone, stopping at known obstacles."""
-    rays = angle + np.linspace(-0.6, 0.6, 61)[:, None]
-    steps = np.arange(1, int(3 / s) + 1)
-    i = r + np.rint(np.sin(rays) * steps).astype(int)
-    j = c + np.rint(np.cos(rays) * steps).astype(int)
-    z = g[i, j]
-    visible = (z < 0) & ~np.logical_or.accumulate(z > 0, axis=1)
-    visible &= (steps * s >= 0.6) & (np.cumsum(z < 0, axis=1) * s <= 1.2)
-    return np.unique(i[visible] * g.shape[1] + j[visible]).size * s * s
-
-
 def near(a, b):
-    return math.dist(a[:2], b[:2]) < 0.55 and abs(wrap(a[2] - b[2])) < 0.8
+    return math.dist(a[:2], b[:2]) < 0.45 and abs(wrap(a[2] - b[2])) < 0.65
 
 
-def viewpoints(g, s, space, dist):
-    # Ignore isolated gaps in the stereo map.
+def viewpoints(g, s, reachable, clearance):
+    """Sample the safest reachable cell per tile, including views through doors."""
     edge = (g == 0) & nd.binary_dilation(g < 0)
     labels, _ = nd.label(edge, np.ones((3, 3)))
-    edge &= np.bincount(labels.ravel())[labels] >= 5
+    edge &= np.bincount(labels.ravel())[labels] * s >= 0.20
     if not edge.any():
         return
-    d, idx = nd.distance_transform_edt(~edge, sampling=s, return_indices=True)
-    cells = np.argwhere(space & (g == 0) & (d <= 1.6))
-    if not len(cells):
-        raise Blocked("no safe viewpoint")
-    # Prefer a 70 cm stand-off. Separate reachable and blocked views.
-    cells = cells[np.argsort(abs(d[tuple(cells.T)] - 0.7))]
-    tiles = cells // round(0.45 / s)
-    reachable = np.isfinite(dist.reshape(g.shape)[tuple(cells.T)])
-    _, keep = np.unique(np.c_[tiles, reachable], axis=0, return_index=True)
+    cells = np.argwhere(reachable & (g == 0) & (nd.distance_transform_edt(~edge) * s < 3))
+    cells = cells[np.argsort(-clearance[tuple(cells.T)])]
+    _, keep = np.unique(cells // round(0.40 / s), axis=0, return_index=True)
 
+    # Cast one panorama per position. A sliding window scores 12 camera headings.
+    angles = np.arange(120)[:, None] * math.tau / 120
+    steps = np.arange(1, int(3.1 / s) + 1)
+    di = np.rint(np.sin(angles) * steps).astype(int)
+    dj = np.rint(np.cos(angles) * steps).astype(int)
+    area = s**2 * (steps * math.tau / len(angles))
+    walls = nd.binary_closing(g > 0, np.ones((3, 3)))
     for r, c in cells[keep]:
-        row, col = idx[:, r, c]
-        yield r, c, math.atan2(row - r, col - c)
+        i, j = r + di, c + dj
+        unknown = g[i, j] < 0
+        visible = unknown & ~np.logical_or.accumulate(walls[i, j], axis=1)
+        visible &= (steps * s >= 0.55) & (np.cumsum(unknown, axis=1) * s <= 1.2)
+        rays = (visible * area).sum(axis=1)
+        # The left camera loses part of the left edge to the stereo baseline.
+        gains = np.convolve(np.r_[rays[-10:], rays, rays[:8]], np.ones(19), "valid")
+        for k in np.flatnonzero(gains[::10] >= GAIN):
+            yield r, c, k * math.tau / 12, gains[10 * k]
 
 
-def choose_view(g, s, x, y, space, dist, pose, history, target):
+def choose_view(g, s, x, y, clearance, dist, pose, history, target):
     best, score, peak = None, 0.0, 0.0
-    for r, c, angle in viewpoints(g, s, space, dist):
-        gain = gain_at(g, s, r, c, angle)
+    reachable = np.isfinite(dist.reshape(g.shape))
+    for r, c, angle, gain in viewpoints(g, s, reachable, clearance):
         peak = max(peak, gain)
-        k = r * g.shape[1] + c
         goal = x[r, c], y[r, c], angle
-        if (
-            gain < GAIN
-            or not np.isfinite(dist[k])
-            or any(near(goal, h) for h in history)
-        ):
+        if any(near(goal, h) for h in history):
             continue
-        turn = abs(wrap(angle - pose[2]))
-        if math.dist(goal[:2], pose[:2]) < 0.16 and turn < 0.2:
-            continue
-        value = gain / (2 + dist[k] * s / V + turn / W)
+        if math.dist(goal[:2], pose[:2]) < 0.16:
+            turn = abs(wrap(angle - pose[2]))
+            if turn < 0.2:
+                continue
+        else:
+            bearing = math.atan2(goal[1] - pose[1], goal[0] - pose[0])
+            turn = abs(wrap(bearing - pose[2])) + abs(wrap(angle - bearing))
+        k = r * g.shape[1] + c
+        # Diminishing returns keep small nearby room entrances competitive.
+        value = math.sqrt(gain) / (6 + dist[k] * s / V + turn / W)
         if target and near(goal, target):
-            value *= 1.3
+            value *= 1.5
         if value > score:
             best, score = (goal, k, gain), value
     return best, peak
 
 
 def plan(maps, pose, tf, trail, history, target):
-    """Choose a view by expected visible area per travel time."""
+    """Balance expected visible area against travel and turning time."""
     raw = maps["raw"]
     g = grid(raw)
     s, o = raw.info.resolution, raw.info.origin.position
@@ -183,7 +180,7 @@ def plan(maps, pose, tf, trail, history, target):
         )
     dist, prev = routes(safe, 1 + 3 * (np.maximum(gc, lc) / 100) ** 2, start)
 
-    best, peak = choose_view(g, s, x, y, space, dist, pose, history, target)
+    best, peak = choose_view(g, s, x, y, clearance, dist, pose, history, target)
     if best is None:
         return None, peak
     # Reconstruct only the winning path and move at most STEP metres.
@@ -257,8 +254,6 @@ class Explorer(BasicNavigator):
             gap = self.now() - stamp(m)
             if abs(gap) > age:
                 raise RuntimeError(f"{key} age={gap:.1f}s")
-        if not len(self.maps["cloud"].data):
-            raise RuntimeError("empty cloud")
         return self.tf("map", "base_footprint"), self.tf("odom", "map")
 
     def ready(self, delay, after=None):
@@ -282,6 +277,10 @@ class Explorer(BasicNavigator):
         raise RuntimeError(f"timeout waiting for {reason}")
 
     def inspect_path(self, path, pose, tf):
+        # A close wall can hide the floor during a guarded in-place scan.
+        # Translation always needs a fresh, nonempty cloud.
+        if len(path) > 1 and not self.maps["cloud"].data:
+            raise RuntimeError("empty cloud")
         first = np.argmin(np.linalg.norm(path - pose[:2], axis=1))
         xy = np.vstack((pose[:2], path[first:]))
         x, y = np.vstack((xy, (xy[1:] + xy[:-1]) / 2)).T
@@ -354,6 +353,7 @@ class Explorer(BasicNavigator):
     def start_scan(self):
         if not self.get_parameter("use_sim_time").value:
             raise RuntimeError("use_sim_time must be true")
+        self.log.info("Waiting for Nav2 activation. Check lifecycle_manager_navigation if this stalls.")
         self.waitUntilNav2Active(localizer="robot_localization")
         pose, _ = self.ready(3)
         if self.count_publishers("/guard/drive") != 1 or any(
@@ -379,9 +379,9 @@ class Explorer(BasicNavigator):
                 self.trail.append(pose[:2])
             raw = self.maps["raw"]
             area = np.count_nonzero(grid(raw) >= 0) * raw.info.resolution**2
-            if area > high + 0.15:
-                high, flat = area, 0
-            if flat >= 30 or failures >= 5:
+            if area > high + GAIN:
+                high, flat, failures = area, 0, 0
+            if flat >= 30 or failures >= 6:
                 raise Blocked(f"no progress={flat} failures={failures}")
             now = self.now()
             visits = [(t, g) for t, g in visits if t > now]
@@ -392,26 +392,37 @@ class Explorer(BasicNavigator):
                 failures += 1
                 self.log.warning(f"WAIT {exc}", throttle_duration_sec=3.0)
                 continue
-            if best is None:
-                if peak >= GAIN or any(math.isfinite(t) for t, _ in visits):
-                    raise Blocked(f"no new reachable view, peak={peak:.2f}")
-                if verify is not None and new_area(raw, verify) < 0.20:
-                    self.log.info(f"COMPLETED known={area:.2f} m2")
+            if best is None or (failures == 3 and verify is None):
+                if verify is not None and new_area(raw, verify) < GAIN:
+                    if peak >= GAIN or failures:
+                        raise Blocked(f"remaining views exhausted, peak={peak:.2f}")
+                    self.log.info(f"No reachable frontiers. Known area={area:.2f} m2")
                     return 0
-                if verify is not None:
-                    raise Blocked("map still changing after scan")
+                # Recheck after a full sweep before giving up on a doorway.
                 after = verify = raw
-                self.log.info("VERIFY final scan")
+                target = None
+                visits = [(t, g) for t, g in visits if math.isinf(t)]
+                self.log.info("VERIFY rescan")
                 if not self.execute(np.array([pose[:2]]), math.tau):
-                    raise Blocked("final scan")
+                    raise Blocked("rescan")
+                flat += 1
                 continue
 
             verify = None
             goal, path, angle, gain, final = best
+            # Face the controller's lookahead point before translating. During
+            # this turn the camera may briefly face a wall inside its blind zone.
+            if len(path) > 1:
+                dx, dy = path[min(len(path) - 1, 5)] - path[0]
+                turn = wrap(math.atan2(dy, dx) - pose[2])
+                if abs(turn) > 0.5 and not self.execute(path[:1], turn):
+                    failures += 1
+                    continue
             self.log.info(
                 f"VIEW ({goal[0]:.2f},{goal[1]:.2f}) gain={gain:.2f} known={area:.2f}"
             )
-            flat += 1
+            # Count target changes, not every step across a mapped corridor.
+            flat += int(final or target is None or not near(goal, target))
             if self.execute(path, angle):
                 target = None if final else goal
                 failures = 0

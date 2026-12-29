@@ -37,7 +37,7 @@ def launch_setup(context):
                 # RGB-D input
                 "subscribe_rgb": True,
                 "subscribe_depth": True,
-                "approx_sync": True,
+                "approx_sync": False,
                 "qos_image": 2,
                 "qos_camera_info": 2,
                 # Database and operating mode
@@ -52,7 +52,12 @@ def launch_setup(context):
                 "Grid/3D": "true",
                 "Grid/CellSize": "0.05",
                 "Grid/DepthDecimation": "4",
-                "Grid/RangeMax": "5.0",
+                "Grid/RangeMax": "3.2",
+                "Grid/NormalsSegmentation": "false",
+                "Grid/MaxGroundHeight": "0.04",
+                "Grid/MinGroundHeight": "-0.04",
+                "Grid/MaxObstacleHeight": "1.5",
+                "GridGlobal/FootprintRadius": "0.26",
                 "Grid/RayTracing": "true",
             }
         ],

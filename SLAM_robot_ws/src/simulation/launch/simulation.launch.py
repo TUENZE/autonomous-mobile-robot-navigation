@@ -56,6 +56,23 @@ def generate_launch_description():
         parameters=[{"config_file": bridge_path, "use_sim_time": True}],
     )
 
+    # Only the EKF publishes odom -> base_footprint.
+    odometry = Node(
+        package="robot_localization",
+        executable="ekf_node",
+        parameters=[{
+            "use_sim_time": True,
+            "two_d_mode": True,
+            "base_link_frame": "base_footprint",
+            "odom0": "/wheel/odom",
+            "odom0_config": [i in (6, 7) for i in range(15)],  # vx, vy
+            "imu0": "/imu/data",
+            "imu0_config": [i in (5, 11) for i in range(15)],  # yaw, yaw rate
+            "imu0_queue_size": 10,
+        }],
+        remappings=[("odometry/filtered", "/odom")],
+    )
+
     robot_tf = Node(
         package="robot_state_publisher",
         executable="robot_state_publisher",
@@ -68,6 +85,7 @@ def generate_launch_description():
         [
             gazebo,
             bridge,
+            odometry,
             robot_tf,
             TimerAction(period=2.0, actions=[spawn]),
         ]

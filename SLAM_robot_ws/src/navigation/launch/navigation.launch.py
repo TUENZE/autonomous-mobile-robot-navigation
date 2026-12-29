@@ -3,6 +3,7 @@ import os
 from ament_index_python.packages import get_package_share_directory
 
 from launch import LaunchDescription
+from launch.actions import TimerAction
 from launch_ros.actions import Node
 
 
@@ -46,20 +47,17 @@ def generate_launch_description():
             )
         )
 
-    nodes.append(
-        Node(
-            package="nav2_lifecycle_manager",
-            executable="lifecycle_manager",
-            name="lifecycle_manager_navigation",
-            output="screen",
-            parameters=[{
-                "use_sim_time": True,
-                "autostart": True,
-                "node_names": [
-                    name for _, name in servers
-                ],
-            }],
-        )
+    manager = Node(
+        package="nav2_lifecycle_manager",
+        executable="lifecycle_manager",
+        name="lifecycle_manager_navigation",
+        output="screen",
+        parameters=[{
+            "use_sim_time": True,
+            "autostart": True,
+            "node_names": [name for _, name in servers],
+        }],
     )
 
-    return LaunchDescription(nodes)
+    # Give the servers time for DDS discovery before the first state change.
+    return LaunchDescription([*nodes, TimerAction(period=2.0, actions=[manager])])

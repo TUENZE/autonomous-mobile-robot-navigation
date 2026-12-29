@@ -132,6 +132,12 @@ Visualization Manager:
         Reliability Policy: Reliable
         Value: /rtabmap/mapPath
       Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Observed obstacle sizes (m)
+      Topic:
+        Value: /stereo/obstacles
+      Value: true
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48
